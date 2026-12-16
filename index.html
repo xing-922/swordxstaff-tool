@@ -124,7 +124,7 @@ main{margin:48px 0 0 220px!important;padding:20px 36px 32px!important;max-width:
 main>section{max-width:1280px;margin:0 auto;width:100%}
 .card,.tlcard{width:100%!important;box-sizing:border-box!important}
 @media(max-width:760px){main{margin-left:0!important;width:100%!important;padding:14px!important}nav{width:220px!important}}
-</style></head><body>
+</style><style>.tlcount{color:#ff5252;font-weight:800;text-align:right;margin-top:4px;font-size:14px}</style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
@@ -271,6 +271,8 @@ document.getElementById('tlDays'+i).value=tlSnapshot[2+(i-1)*2]}calcTimeline()}
 document.getElementById('tlModal').classList.remove('open')}
 function confirmTlModal(){calcTimeline();document.getElementById('tlModal').classList.remove('open')}
 function scrollTlToday(){requestAnimationFrame(()=>{let box=document.querySelector('.tlscroll'),row=document.getElementById('tlTodayRow');if(box&&row)box.scrollTop=Math.max(0,row.offsetTop-8)})}
+function tickCountdown(){let now=Date.now();document.querySelectorAll('.tlcount').forEach(el=>{let ms=+el.dataset.ts-now;if(ms<=0){el.textContent='';return}let sec=Math.floor(ms/1000),dd=Math.floor(sec/86400),hh=Math.floor(sec%86400/3600),mm=Math.floor(sec%3600/60),ss=sec%60;el.textContent=`倒數：${dd} 天 ${hh} 時 ${mm} 分 ${ss} 秒`})}
+setInterval(tickCountdown,1000);
 function calcTimeline(){let open=new Date(document.getElementById('openDate').value+'T00:00:00');let seasonStartDay={1:12,2:47,3:114,4:233,5:352,6:471,7:590};let offs={0:0};let cum=0;for(let i=1;i<=7;i++){let dir=+document.querySelector(`input[name="tlDir${i}"]:checked`).value;cum+=dir*Math.abs(num('tlDays'+i));offs[i]=cum;let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[i]-1+cum);document.getElementById('tlOpen'+i).textContent=fmtDate(d)}let seasonOf=day=>{let s=0;for(let i=1;i<=7;i++)if(day>=seasonStartDay[i])s=i;return s};
 let today=new Date();today.setHours(0,0,0,0);let dc=Math.floor((today-open)/86400000)+1;
 document.getElementById('tlDayCount').textContent=dc>0?dc:'—';
@@ -281,8 +283,8 @@ let cls=n[3]=='活動'||n[3]=='聯動'?' act':(n[3]=='賽季'?' season':'');
 let dayHtml=day==lastDay?'<div class="tlday"></div>':`<div class="tlday">${day}</div>`;lastDay=day;
 let dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
 let parts=n[4].split(/[；｜]/).map(x=>x.trim()).filter(Boolean);let desc=parts.map(x=>{if(x.includes('戰力'))return `<div class="tlpower">${x.replace(/(普通|困難|惡夢|煉獄|深淵)([0-9.]+萬)/g,'$1 <b>$2</b>')}</div>`;return `<div>${x}</div>`}).join('');
-return `<div class="tlrow"${idx==target?' id="tlTodayRow"':''}>${dayHtml}<div class="tlcard card${cls}${idx==target?' today':''}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}${idx==target?'<span class="tltoday">今日</span>':''}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${desc}</div><div class="tlcorner"><span>${n[3]}</span></div></div></div>`}).join('');
-$('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服第幾天）</p><div class="tlscroll">${rows}</div>`;scrollTlToday();
+return `<div class="tlrow"${idx==target?' id="tlTodayRow"':''}>${dayHtml}<div class="tlcard card${cls}${idx==target?' today':''}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}${idx==target?'<span class="tltoday">今日</span>':''}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${desc}</div>${d.getTime()+8*3600000>Date.now()?`<div class="tlcount" data-ts="${d.getTime()+8*3600000}"></div>`:''}<div class="tlcorner"><span>${n[3]}</span></div></div></div>`}).join('');
+$('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服第幾天）</p><div class="tlscroll">${rows}</div>`;scrollTlToday();tickCountdown();
 $('#loopBody').innerHTML=LOOP.map(x=>{let season=x[0],day=x[1],date='—';
 if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+offs[season]);date=fmtDate(d)}else if(season==0){let d=new Date(open);d.setDate(d.getDate()+day);date=fmtDate(d)}
 return `<tr><td>${season==0?'開季前':'S'+season}</td><td>第${day}天</td><td>${date}</td><td>${x[2]}</td></tr>`}).join('')}
