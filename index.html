@@ -38,9 +38,9 @@ let H='';
 // timeline
 H+=`<section id="timeline"><h1>賽季時間線</h1><div class="card">
 <label>開服日期 <input id="openDate" type="date" value="2026-11-14"></label>
-<label>延遲／提前幾天（正=延遲、負=提前） <input id="tlOffset" type="number" value="0"></label>
+<p>每季延遲／提前幾天（正=延遲、負=提前，各季獨立）</p><label>S1 <input id="tlOff1" type="number" value="0" style="width:64px"></label><label>S2 <input id="tlOff2" type="number" value="0" style="width:64px"></label><label>S3 <input id="tlOff3" type="number" value="0" style="width:64px"></label><label>S4 <input id="tlOff4" type="number" value="0" style="width:64px"></label><label>S5 <input id="tlOff5" type="number" value="0" style="width:64px"></label><label>S6 <input id="tlOff6" type="number" value="0" style="width:64px"></label><label>S7 <input id="tlOff7" type="number" value="0" style="width:64px"></label>
 <button onclick="calcTimeline()">推算</button><div id="tlOut"></div>
-<p class="note">上表依小程序截圖節點（開服天數）推算，延遲／提前只移推算日期。下表補 season_loop_activity 363 列（併成115個節點）：表內只有「賽季內第幾天」，沒有新服 S3 以後每季開季的開服天數，所以 S1（開服第11天）、S2（第46天）可推算日期，S3～S7 只列賽季內天數；全服固定日期看最下表。智能模式規則查不到。</p></div>
+<p class="note">每季可各自延遲／提前，節點依所屬賽季偏移。開季開服天數：S1第11天、S2第46天（截圖）；S3第116天、S4第235天、S5第354天、S6第473天、S7第592天，依 season_loop_activity 每季循環全長推算（S1共35天、S2共70天、S3～S7各119天，活動排到賽季內第112天+7天）。表內無直接開季天數欄位，實際被延遲／提前就填上面各季欄位修正。全服固定日期看最下表。</p></div>
 <div class="card"><h2>S1～S7 賽季循環活動（season_loop_activity）</h2><div class="scrollbox"><table><thead><tr><th>賽季</th><th>賽季內</th><th>推算日期</th><th>節點</th></tr></thead><tbody id="loopBody"></tbody></table></div></div>
 <div class="card"><h2>台服全服固定日期（theme.csv／熱更新）</h2><div class="scrollbox"><table><thead><tr><th>賽季／活動</th><th>開始</th><th>結束</th></tr></thead><tbody>
 <tr><td>S1 逢魔時刻</td><td>新服開服第11天（截圖）</td><td>—</td></tr>
@@ -125,14 +125,13 @@ function calcCost(id){let[a,n]=UP[id];$('#'+id+'Out').textContent=costCalc(a,n,n
 function calcCan(id,slots){let[a,n]=UP[id];let lv=Array(slots).fill(num(id+'Level'));
 let have=n.map((_,i)=>num(id+'Have'+i));$('#'+id+'CanOut').textContent=canCalc(a,n,lv,have)}
 function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function calcTimeline(){let open=new Date(document.getElementById('openDate').value+'T00:00:00');let off=num('tlOffset');
+function calcTimeline(){let open=new Date(document.getElementById('openDate').value+'T00:00:00');let offs={};for(let i=1;i<=7;i++)offs[i]=num('tlOff'+i);let seasonStartDay={1:11,2:46,3:116,4:235,5:354,6:473,7:592};let seasonOf=day=>{let s=1;for(let i=1;i<=7;i++)if(day>=seasonStartDay[i])s=i;return s};
 let rows=D.timeline.nodes.map(n=>{let day=n.serverDay;
 if(day==null){day=Math.round((new Date(n.date+'T00:00:00')-new Date(D.timeline.serverOpenDate+'T00:00:00'))/864e5)+1}
-let d=new Date(open);d.setDate(d.getDate()+day-1+off);return `<tr><td>${fmtDate(d)}</td><td>第${day}天</td><td>${n.name}</td><td>${n.type}</td></tr>`}).join('');
+let d=new Date(open);d.setDate(d.getDate()+day-1+offs[seasonOf(day)]);return `<tr><td>${fmtDate(d)}</td><td>第${day}天</td><td>${n.name}</td><td>${n.type}</td></tr>`}).join('');
 $('#tlOut').innerHTML=`<div class="scrollbox"><table><thead><tr><th>日期</th><th>開服</th><th>節點</th><th>類型</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-let seasonStartDay={1:11,2:46};
 $('#loopBody').innerHTML=LOOP.map(x=>{let season=x[0],day=x[1],date='—';
-if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+off);date=fmtDate(d)}
+if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+offs[season]);date=fmtDate(d)}else if(season==0){let d=new Date(open);d.setDate(d.getDate()+day);date=fmtDate(d)}
 return `<tr><td>${season==0?'開季前':'S'+season}</td><td>第${day}天</td><td>${date}</td><td>${x[2]}</td></tr>`}).join('')}
 function calcStar(){let s=D.star;let scores=[num('stRole')*100,num('stEquip')*38,num('stSkill')*13,num('stPet')*14,num('stTre')*57];
 let total=scores.reduce((a,b)=>a+b,0);let stars=Math.floor(total/100)+10;
