@@ -23,7 +23,8 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e5e9ef;
 .sheet .open{color:#667}.sheet .open b{color:#1c2430;float:right}
 .sheet .foot{display:flex;gap:10px;margin-top:14px}.sheet .foot button{flex:1}
 .sheet .cancel{background:#eef1f5;color:#334}
-.tlscroll{max-height:70vh;overflow:auto;padding:2px}
+.tlscroll{max-height:70vh;overflow:auto;padding:2px;position:relative}
+.tlcard.today{border-color:#f2994a;box-shadow:0 0 0 2px #f2994a66;background:#fff7ed}.tltoday{background:#d97706;color:#fff;border-radius:5px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
 .tlrow{display:flex;gap:10px;align-items:flex-start}
 .tlday{width:34px;text-align:right;font-weight:800;font-size:17px;padding-top:12px;flex:none}
 .tlcard{flex:1;background:#fff;border:1px solid #dde3ea;border-left:4px solid #1a73e8;border-radius:10px;padding:10px 12px;margin:6px 0;position:relative}
@@ -47,7 +48,7 @@ $('#nav').innerHTML=pages.map(p=>`<a class="nav-item list-row" href="#${p[0]}" d
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
 function show(){let id=(location.hash||'#timeline').slice(1);if(!pages.some(p=>p[0]==id))id='timeline';
 document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));
-document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==id));$('#nav').classList.remove('open');window.scrollTo(0,0)}
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==id));$('#nav').classList.remove('open');window.scrollTo(0,0);if(id=='timeline')scrollTlToday()}
 addEventListener('hashchange',show);
 const num=(id,d=0)=>{let v=parseFloat(document.getElementById(id).value);return isNaN(v)?d:v};
 function costCalc(arr,names,cur,tgt,slots){let c=arr[Math.min(cur,arr.length-1)],t=arr[Math.min(tgt,arr.length-1)];
@@ -168,16 +169,18 @@ for(let i=1;i<=7;i++){document.querySelector(`input[name="tlDir${i}"][value="${t
 document.getElementById('tlDays'+i).value=tlSnapshot[2+(i-1)*2]}calcTimeline()}
 document.getElementById('tlModal').classList.remove('open')}
 function confirmTlModal(){calcTimeline();document.getElementById('tlModal').classList.remove('open')}
+function scrollTlToday(){requestAnimationFrame(()=>{let box=document.querySelector('.tlscroll'),row=document.getElementById('tlTodayRow');if(box&&row)box.scrollTop=Math.max(0,row.offsetTop-8)})}
 function calcTimeline(){let open=new Date(document.getElementById('openDate').value+'T00:00:00');let seasonStartDay={1:12,2:47,3:114,4:233,5:352,6:471,7:590};let offs={0:0};let cum=0;for(let i=1;i<=7;i++){let dir=+document.querySelector(`input[name="tlDir${i}"]:checked`).value;cum+=dir*Math.abs(num('tlDays'+i));offs[i]=cum;let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[i]-1+cum);document.getElementById('tlOpen'+i).textContent=fmtDate(d)}let seasonOf=day=>{let s=0;for(let i=1;i<=7;i++)if(day>=seasonStartDay[i])s=i;return s};
 let today=new Date();today.setHours(0,0,0,0);let dc=Math.floor((today-open)/86400000)+1;
 document.getElementById('tlDayCount').textContent=dc>0?dc:'—';
 document.getElementById('tlOpenLabel').textContent=open.getFullYear()+'年'+(open.getMonth()+1)+'月'+open.getDate()+'日';
-let lastDay=null;let rows=NODES.map(n=>{let day=n[0];let d=new Date(open);d.setDate(d.getDate()+day-1+offs[n[1]]);
+let eff=NODES.map(n=>n[0]+offs[n[1]]);let best=Math.max(...eff.filter(e=>e<=dc),eff[0]);let target=eff.indexOf(best);
+let lastDay=null;let rows=NODES.map((n,idx)=>{let day=n[0];let d=new Date(open);d.setDate(d.getDate()+day-1+offs[n[1]]);
 let cls=n[3]=='活動'||n[3]=='聯動'?' act':(n[3]=='賽季'?' season':'');
 let dayHtml=day==lastDay?'<div class="tlday"></div>':`<div class="tlday">${day}</div>`;lastDay=day;
 let dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
-return `<div class="tlrow">${dayHtml}<div class="tlcard card${cls}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${n[4]}</div></div></div>`}).join('');
-$('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服第幾天）</p><div class="tlscroll">${rows}</div>`;
+return `<div class="tlrow"${idx==target?' id="tlTodayRow"':''}>${dayHtml}<div class="tlcard card${cls}${idx==target?' today':''}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}${idx==target?'<span class="tltoday">今日</span>':''}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${n[4]}</div></div></div>`}).join('');
+$('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服第幾天）</p><div class="tlscroll">${rows}</div>`;scrollTlToday();
 $('#loopBody').innerHTML=LOOP.map(x=>{let season=x[0],day=x[1],date='—';
 if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+offs[season]);date=fmtDate(d)}else if(season==0){let d=new Date(open);d.setDate(d.getDate()+day);date=fmtDate(d)}
 return `<tr><td>${season==0?'開季前':'S'+season}</td><td>第${day}天</td><td>${date}</td><td>${x[2]}</td></tr>`}).join('')}
