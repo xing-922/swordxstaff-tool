@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>杖劍工具</title><link rel="stylesheet" href="https://ui.master.co/base.css"><link rel="stylesheet" href="https://ui.master.co/standalone.css"><script src="https://ui.master.co/behaviors.js"></script><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>杖劍工具</title><link rel="stylesheet" href="https://ui.master.co/base.css"><link rel="stylesheet" href="https://ui.master.co/standalone.css"><script src="https://ui.master.co/behaviors.js"></script><style>@layer defaults{
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Noto Sans TC",sans-serif;color:#1c2430;background:#f6f7f9}
 header{position:fixed;top:0;left:0;right:0;height:48px;background:#16283f;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:30}
 header b{font-size:17px}#burger{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
@@ -35,6 +35,19 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e5e9ef;
 .tltype{display:inline-block;border:1px solid #f2994a;color:#d97706;border-radius:5px;padding:0 6px;font-size:12px;margin:4px 0}
 .tldesc{color:#445;white-space:pre-line}
 @media(max-width:760px){#burger{display:block}nav{transform:translateX(-100%);transition:.2s;z-index:25}nav.open{transform:none;box-shadow:2px 0 12px #0003}main{margin-left:0}}
+
+.tlcard{overflow:hidden;border-radius:12px;padding:12px 14px 18px;border-left:1px solid #dde3ea}
+.tlcard.act{border-left:1px solid #dde3ea}.tlcard.season{background:#fff}
+.tltitle{font-size:18px;font-weight:900;color:#111;padding-right:150px}
+.tldate{position:absolute;top:12px;right:12px;background:#1a73e8!important;color:#fff!important;border-radius:8px;padding:3px 12px;font-size:14px}
+.tlcard.act .tldate{background:#1a73e8!important}
+.tltype{border:1.5px solid #e5484d!important;color:#e5484d!important;background:#fff!important;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+.tlpower{margin:6px 0}.tlpower b{color:#e5484d;background:#fff1f2;border-radius:4px;padding:0 4px}
+.tldesc div{margin:3px 0}.tldesc div::before{content:"\2022";color:#1a73e8;font-weight:900;margin-right:8px}
+.tlcorner{position:absolute;right:0;bottom:0;background:#1a73e8;color:#fff;font-size:12px;font-weight:800;padding:14px 6px 4px 22px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.tlcorner span{display:inline-block;transform:rotate(-38deg)}
+@media(max-width:760px){.tltitle{padding-right:0;margin-top:26px}}
+}
 </style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
@@ -179,7 +192,8 @@ let lastDay=null;let rows=NODES.map((n,idx)=>{let day=n[0];let d=new Date(open);
 let cls=n[3]=='活動'||n[3]=='聯動'?' act':(n[3]=='賽季'?' season':'');
 let dayHtml=day==lastDay?'<div class="tlday"></div>':`<div class="tlday">${day}</div>`;lastDay=day;
 let dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
-return `<div class="tlrow"${idx==target?' id="tlTodayRow"':''}>${dayHtml}<div class="tlcard card${cls}${idx==target?' today':''}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}${idx==target?'<span class="tltoday">今日</span>':''}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${n[4]}</div></div></div>`}).join('');
+let parts=n[4].split(/[；｜]/).map(x=>x.trim()).filter(Boolean);let desc=parts.map(x=>{if(x.includes('戰力'))return `<div class="tlpower">${x.replace(/(普通|困難|惡夢|煉獄|深淵)([0-9.]+萬)/g,'$1 <b>$2</b>')}</div>`;return `<div>${x}</div>`}).join('');
+return `<div class="tlrow"${idx==target?' id="tlTodayRow"':''}>${dayHtml}<div class="tlcard card${cls}${idx==target?' today':''}"><span class="tldate badge badge-pill">${dateStr}</span><div class="tltitle">${n[2]}${idx==target?'<span class="tltoday">今日</span>':''}</div><span class="tltype badge badge-outline">${n[3]}</span><div class="tldesc">${desc}</div><div class="tlcorner"><span>${n[3]}</span></div></div></div>`}).join('');
 $('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服第幾天）</p><div class="tlscroll">${rows}</div>`;scrollTlToday();
 $('#loopBody').innerHTML=LOOP.map(x=>{let season=x[0],day=x[1],date='—';
 if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+offs[season]);date=fmtDate(d)}else if(season==0){let d=new Date(open);d.setDate(d.getDate()+day);date=fmtDate(d)}
