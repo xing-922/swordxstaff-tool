@@ -358,7 +358,7 @@ H+=`<section id="timeline" class="on"><h1>賽季時間線</h1><div class="card">
 </tbody></table></div><p class="note">固定日期是全服檔期，不隨開服日期／延遲天數移動；新服賽季進度與全服檔期是兩套時間。</p></div></section>`;
 // star
 H+=`<section id="star"><h1>原初之星計算（S1）</h1><div class="card">
-${inp('stRole','角色等級',126)}${inp('stBless','祝福經驗進度%（0-99）',0)}${inp('stEquip','裝備共鳴等級（5部位）',120)}${inp('stSkill','技能共鳴等級（8槽）',120)}
+${inp('stRole','角色等級',126)}${inp('stEquip','裝備共鳴等級（5部位）',120)}${inp('stSkill','技能共鳴等級（8槽）',120)}
 ${inp('stPet','幻獸等級（4隻統一）',120)}${inp('stTre','古遺物共鳴等級（20槽）',12)}${inp('stHave','已獲得原初之星',0)}
 <button class="btn btn-primary" onclick="calcStar()">計算</button><div class="out" id="starOut"></div>
 <p class="note">填實際等級，不要填總賽季等級。賽季等級＝超出上限的部分：角色上限100、裝備/技能/幻獸上限100、古遺物上限10；裝備×5部位、技能×8槽、幻獸×4隻、古遺物×20槽。每賽季等級評分：角色100、裝備38、技能13、幻獸14、古遺物57；總分÷100向下取整＋賽季贈送10。S2以後係數查不到。</p></div></section>`;
@@ -487,9 +487,9 @@ $('#tlOut').innerHTML=`<p>共 ${NODES.length} 個節點（左邊數字＝開服�
 $('#loopBody').innerHTML=LOOP.map(x=>{let season=x[0],day=x[1],date='—';
 if(seasonStartDay[season]){let d=new Date(open);d.setDate(d.getDate()+seasonStartDay[season]-1+day+offs[season]);date=fmtDate(d)}else if(season==0){let d=new Date(open);d.setDate(d.getDate()+day);date=fmtDate(d)}
 return `<tr><td>${season==0?'開季前':'S'+season}</td><td>第${day}天</td><td>${date}</td><td>${x[2]}</td></tr>`}).join('')}
-function calcStar(){let role=intIn('stRole',1,281),bless=intIn('stBless',0,99),equip=intIn('stEquip',0,280),skill=intIn('stSkill',0,280),pet=intIn('stPet',1,281),tre=intIn('stTre',1,28),have=nonNegInt('stHave');
-if([role,bless,equip,skill,pet,tre,have].includes(null)){$('#starOut').textContent='請輸入整數：角色1–281、祝福進度0–99、裝備/技能0–280、幻獸1–281、古遺物1–28、已獲得≥0';return}
-let season=[Math.max(0,role-100)+bless/100,Math.max(0,equip-100)*5,Math.max(0,skill-100)*8,Math.max(0,pet-100)*4,Math.max(0,tre-10)*20];
+function calcStar(){let role=intIn('stRole',1,281),equip=intIn('stEquip',0,280),skill=intIn('stSkill',0,280),pet=intIn('stPet',1,281),tre=intIn('stTre',1,28),have=nonNegInt('stHave');
+if([role,equip,skill,pet,tre,have].includes(null)){$('#starOut').textContent='請輸入整數：角色1–281、裝備/技能0–280、幻獸1–281、古遺物1–28、已獲得≥0';return}
+let season=[Math.max(0,role-100),Math.max(0,equip-100)*5,Math.max(0,skill-100)*8,Math.max(0,pet-100)*4,Math.max(0,tre-10)*20];
 let coef=D.star.items.map(x=>x.scorePerSeasonLevel),scores=season.map((v,i)=>v*coef[i]);
 let total=scores.reduce((a,b)=>a+b,0),gain=Math.floor(total/D.star.divisor),stars=gain+D.star.seasonGift;
 $('#starOut').textContent=`總賽季等級：角色${season[0]}、裝備${season[1]}、技能${season[2]}、幻獸${season[3]}、古遺物${season[4]}\n評分：角色${fmt(scores[0])}、裝備${fmt(scores[1])}、技能${fmt(scores[2])}、幻獸${fmt(scores[3])}、古遺物${fmt(scores[4])}\n總分${fmt(total)} → 養成獲得 ${gain}＋贈送${D.star.seasonGift}＝本賽季 ${stars}，加已獲得共 ${stars+have}`}
