@@ -311,7 +311,7 @@ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.
 if(!window._pageInit)window._pageInit={};
 try{
 if(!window._pageInit[id]){window._pageInit[id]=1;
-if(id=='timeline')calcTimeline();else if(id=='ability')loadJS('pet-icons.js').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='map')Promise.allSettled([loadJS('map-data.js'),loadJS('map-icons.js')]).then(()=>renderMap());else if(id=='progress')renderProg();}
+if(id=='timeline')calcTimeline();else if(id=='ability')loadJS('pet-icons.js?v=202612170050').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='map')Promise.allSettled([loadJS('map-data.js'),loadJS('map-icons.js')]).then(()=>renderMap());else if(id=='progress')renderProg();}
 else if(id=='timeline')scrollTlToday();
 }catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}}
 addEventListener('hashchange',show);
