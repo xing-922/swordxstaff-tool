@@ -276,7 +276,7 @@ main span[style*="font-size"]{font-size:17px!important}
  h1{font-size:18px!important}.card{padding:9px!important}
  .tltitle{font-size:15.5px!important;padding-right:0!important;margin-top:22px!important}
  .abgrid{grid-auto-rows:44px!important}.abnode{width:min(36px,92%)!important}.abnode.big{width:min(42px,98%)!important}
- .pacards{grid-template-columns:1fr!important}.skitem{width:60px!important}.skimg{width:46px!important;height:46px!important}
+ .pacards{grid-template-columns:1fr!important}.skitem{width:72px!important}.skln{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.skimg{width:46px!important;height:46px!important}
  .mapwrap{height:46vh!important;min-height:260px!important}.maprail{width:58px!important;flex-basis:58px!important}
  .mapnationcard h3{font-size:17px!important}.mapsheet{height:64vh!important}
 }
@@ -580,7 +580,7 @@ const RANKF=[['稀有',0.49],['史詩',0.56],['傳說',0.7],['奇蹟',0.875],['�
 function skIcon(x,cls){let u=SKICON[x[0]];return u?`<img loading="lazy" decoding="async" class="${cls}" src="${u}" alt="">`:`<span class="${cls} sknoicon">${x[0][0]}</span>`}
 function renderSkills(){let rankI=+$('#skRank').value,prof=$('#skProf').value,out=$('#skOut'),q=($('#skSearch')?$('#skSearch').value.trim():'');
 if(q){skShown=[];let list=D.skills.filter(x=>x[0].includes(q));
-out.innerHTML=list.length?'<div class="skgrid">'+list.map(x=>{let idx=skShown.length;skShown.push(x);return `<div class="skitem" onclick="openSkill(${idx})">${skIcon(x,'skimg')}<span>${x[0]}</span><small>${x[1]}・${x[3]}・${x[4]}</small></div>`}).join('')+'</div>':'<p class="skhint">查不到技能</p>';return}
+out.innerHTML=list.length?'<div class="skgrid">'+list.map(x=>{let idx=skShown.length;skShown.push(x);return `<div class="skitem" onclick="openSkill(${idx})">${skIcon(x,'skimg')}<span class="skln">${x[0]}</span><small class="skln">${x[1]}</small><small class="skln">${x[3]}・${x[4]}</small></div>`}).join('')+'</div>':'<p class="skhint">查不到技能</p>';return}
 if(!prof){out.innerHTML='<p class="skhint">請先選擇角色位階和職業</p>';skShown=[];return}
 let maxT=SKRANKS[rankI][1],branch=SKBRANCH[prof];skShown=[];
 let html='';
