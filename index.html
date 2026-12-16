@@ -295,7 +295,7 @@ H+=`<section id="skilllist"><h1>技能列表與轉職對比</h1><div class="card
 // partners
 H+=`<section id="partners"><h1>夥伴好感度</h1>
 <label>搜尋夥伴 <input class="input" id="paSearch" oninput="renderPartners()"></label>
-<div id="paOut"><p class="note">載入中…</p></div><p class="note">特殊屬性為好感度100級數值（level_prop_npc_friendship.csv拆包）；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
+<div id="paOut"><p class="note">載入中…</p></div><p class="note">特殊屬性只列名稱；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
 // map
 H+=`<section id="map"><h1>國度地圖</h1>
 <div class="card"><h2>食材</h2>${D.map.ingredients.map(x=>`<p><b>${x[0]}</b>：${x[1].join('、')}</p>`).join('')}
@@ -427,9 +427,9 @@ return `<div class="pagift">${icon?`<img loading="lazy" decoding="async" src="${
 function renderPartners(){let q=($('#paSearch')?$('#paSearch').value:'');
 let groups={};D.partners.forEach((x,idx)=>{if(q&&!x[1].includes(q))return;(groups[x[0]]=groups[x[0]]||[]).push([x,idx])});
 let nations=PAORDER.filter(n=>groups[n]).concat(Object.keys(groups).filter(n=>!PAORDER.includes(n)));
-$('#paOut').innerHTML=nations.map((n,gi)=>`<details class="paacc" ${gi==0||q?'open':''}><summary><span>📍 ${n}</span><span class="cnt">(${groups[n].length})</span></summary><div class="pacards">`+
+$('#paOut').innerHTML=nations.map((n,gi)=>`<details class="paacc" ${q?'open':''}><summary><span>📍 ${n}</span><span class="cnt">(${groups[n].length})</span></summary><div class="pacards">`+
 groups[n].map(([x,idx])=>{let av=PAIMG.avatars[PAID[idx]];
-return `<div class="pacard"><div class="pahead">${av?`<img loading="lazy" decoding="async" src="${av}" alt="">`:''}<div class="paname">${x[1]}</div></div><div class="paspec">特殊屬性　${x[3]||'查不到'}</div><div class="pagifts">${x[2].map(paGiftHtml).join('')||'禮物查不到'}</div></div>`}).join('')+'</div></details>').join('')||'<p>查不到夥伴</p>'}
+return `<div class="pacard"><div class="pahead">${av?`<img loading="lazy" decoding="async" src="${av}" alt="">`:''}<div class="paname">${x[1]}</div></div><div class="paspec">特殊屬性　${(x[3]||'查不到').replace(/\s*[+\-]?[\d.]+%?/g,'').replace(/\s*\/\s*/g,' / ')}</div><div class="pagifts">${x[2].map(paGiftHtml).join('')||'禮物查不到'}</div></div>`}).join('')+'</div></details>').join('')||'<p>查不到夥伴</p>'}
 
 let abType=0,abPage=0,abMode='end',abStart=null,abEnd=null,abExc=new Set(),abConvIdx=2;
 function abSeason(p){return p==0?'':('S'+Math.ceil(p/2))}
