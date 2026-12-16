@@ -294,6 +294,9 @@ main span[style*="font-size"]{font-size:17px!important}
 .sksel label{display:flex!important;flex-direction:column;gap:6px;margin:0!important;min-width:0!important}
 .sksel select,.sksel input{width:100%!important;height:42px!important;box-sizing:border-box!important;margin:0!important}
 @media(max-width:520px){.sksel{grid-template-columns:1fr 1fr;gap:8px 10px!important}}
+/* pet badge visual center alignment: source badge center is offset up-left in its 128x126 image */
+.abnode{overflow:visible!important}
+.abnode img{display:block!important;object-position:center!important;transform:translate(3%,2.6%) scale(1.08);transform-origin:center!important}
 </style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
