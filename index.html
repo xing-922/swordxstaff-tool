@@ -171,7 +171,32 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .skbody{padding:14px 16px}.skrow{display:flex;justify-content:space-between;padding:5px 0;color:#444}
 .sklink{text-decoration:underline;cursor:pointer}.skdesc{color:#333;line-height:1.6}
 .skclose{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;padding:0}
-</style><style>/*visibility guard*/main{display:block!important;visibility:visible!important;opacity:1!important}section{display:none!important}section.on{display:block!important;visibility:visible!important;opacity:1!important}</style></head><body>
+</style><style>/*visibility guard*/main{display:block!important;visibility:visible!important;opacity:1!important}section{display:none!important}section.on{display:block!important;visibility:visible!important;opacity:1!important}</style><style>
+.mapbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.mapbar .cats{display:flex;gap:6px;flex-wrap:wrap}
+.mapbar button{background:#2a2e36;color:#e8eaed;padding:7px 14px;border-radius:8px}
+.mapbar button.on{background:#1a73e8;color:#fff;font-weight:800}
+.mapwrap{position:relative;height:72vh;min-height:420px;background:#101216;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+.mapwrap:active{cursor:grabbing}
+.mapstage{position:absolute;left:0;top:0;transform-origin:0 0}
+.mapstage img{display:block;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+.mapmark{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px #0009;z-index:3}
+.mapmark.hl{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px;z-index:6;animation:mappulse 1s infinite alternate}
+@keyframes mappulse{from{box-shadow:0 0 0 4px #f2994a99}to{box-shadow:0 0 0 12px #f2994a33}}
+.maplabel{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;pointer-events:none;z-index:2}
+.mapfilter{position:absolute;left:10px;top:10px;z-index:8;background:#16181de8;border-radius:10px;padding:10px 12px;color:#e8eaed;max-height:60%;overflow:auto;min-width:170px}
+.mapfilter b{display:block;margin-bottom:6px}
+.mapfilter label{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:5px 0;cursor:pointer}
+.mapfilter .eye{background:none;border:0;color:#e8eaed;font-size:16px;padding:0 2px;cursor:pointer}
+.mapfilter .eye.off{opacity:.3;text-decoration:line-through}
+.mapzoom{position:absolute;right:12px;bottom:70px;z-index:8;display:flex;flex-direction:column;gap:6px}
+.mapzoom button{width:42px;height:42px;border-radius:50%;background:#16181de8;color:#fff;font-size:20px;padding:0}
+.maplist{margin-top:10px}
+.mapgroup{border:1px solid #333842;border-radius:10px;margin:8px 0;overflow:hidden}
+.mapgroup>button{width:100%;text-align:left;background:#1d2027;color:#f2f4f7;padding:10px 12px;border-radius:0;font-weight:800}
+.maploc{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;color:#e8eaed;padding:9px 12px;border-top:1px solid #2a2e36;border-radius:0}
+.maploc small{color:#9aa3b2}
+</style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
@@ -188,7 +213,7 @@ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.
 if(!window._pageInit)window._pageInit={};
 try{
 if(!window._pageInit[id]){window._pageInit[id]=1;
-if(id=='timeline')calcTimeline();else if(id=='ability')loadJS('pet-icons.js').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='progress')renderProg();}
+if(id=='timeline')calcTimeline();else if(id=='ability')loadJS('pet-icons.js').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='map')loadJS('map-data.js').then(()=>renderMap()).catch(()=>renderMap());else if(id=='progress')renderProg();}
 else if(id=='timeline')scrollTlToday();
 }catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}}
 addEventListener('hashchange',show);
@@ -298,11 +323,12 @@ H+=`<section id="partners"><h1>夥伴好感度</h1>
 <div id="paOut"><p class="note">載入中…</p></div><p class="note">特殊屬性只列名稱；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
 // map
 H+=`<section id="map"><h1>國度地圖</h1>
-<div class="card"><h2>食材</h2>${D.map.ingredients.map(x=>`<p><b>${x[0]}</b>：${x[1].join('、')}</p>`).join('')}
-<p><b>通用</b>：${D.map.common.join('、')}</p></div>
-<div class="card"><h2>開圖道具</h2>${D.map.opening.map(x=>`<h2>${x[0]}（共${x[1]}）</h2>`+x[2].map(n=>`<p><b>${n[0]}</b> ${n[1]}個：${n[2].join('、')}</p>`).join('')).join('')}</div>
-<div class="card"><h2>轉盤</h2>${['晨星','技能','遺物','幻獸'].map(t=>`<p><b>轉盤-${t}</b>：`+D.map.wheels.filter(w=>w[0]==t).map(w=>w[1]+' '+w[2]).join('、')+'</p>').join('')}</div>
-<div class="card"><h2>雕像</h2>${D.map.statues.map(s=>`<p><b>${s[0]}</b>（${s[1]}）：${s[2].map(l=>l[0]+' '+l[1]).join('、')||'查不到位置'}</p>`).join('')}</div></section>`;
+<div class="mapbar"><div class="cats" id="mapCats"></div>
+<select class="select" id="mapNation" onchange="mapSetNation(+this.value)"></select>
+<button onclick="mapResetView()">重置視角</button></div>
+<div class="mapwrap" id="mapWrap"><p class="note" style="padding:16px">載入中…</p></div>
+<div class="maplist" id="mapList"></div>
+<p class="note">地圖與位置為台服拆包 minimap／實體座標。左上篩選眼睛開關標記；點下方清單跳到該位置置中高亮；地圖可拖動、滾輪或按鈕縮放，點標記看名稱。</p></section>`;
 const PROG=[[1, "-", "森", "世界之樹", "-", "3.6萬", "X", "X", "X", "1"], [4, "-", "山", "山之國-機神山", "-", "18萬", "X", "X", "X", "1"], ["-", "44", "山", "二轉", "職業等級20等(1轉18等)", "", "", "", "", ""], [12, "-", "澤", "海之宮遺跡", "-", "58萬", "X", "X", "X", "1"], ["-", "82", "澤", "三轉", "職業等級48等(2轉16等)", "", "", "", "", ""], [24, "100", "澤", "原水大社", "93萬", "145萬", "205萬", "X", "X", "1.6"], [26, "-", "澤", "鯨背島", "賽季地圖", "", "", "", "", ""], [33, "-", "澤", "黃泉閣", "225萬", "275萬", "390萬", "620萬", "X", "2"], [47, "-", "龍", "風魔峽", "-", "235萬", "X", "X", "X", "1"], ["-", "106", "龍", "四轉", "職業等級89等(3轉19等)", "", "", "", "", ""], ["-", "108", "龍", "幻獸實體化", "", "", "", "", "", ""], ["-", "116", "龍", "雙影幻境", "", "", "", "", "", ""], [60, "130", "龍", "將軍嶺", "355萬", "500萬", "600萬", "X", "X", "1.5"], [71, "-", "龍", "通天塔", "賽季地圖", "", "", "", "", ""], [73, "-", "龍", "青雲觀", "620萬", "770萬", "980萬", "X", "X", "1.8"], [78, "-", "龍", "道衍天機", "龍國古遺物第二池", "", "", "", "", ""], [86, "-", "龍", "古劍城", "1000萬", "1250萬", "1580萬", "X", "X", "2"], [92, "-", "龍", "竹林仙君", "熊貓幻獸", "", "", "", "", ""], [99, "-", "龍", "仙海雲舟", "1650萬", "2000萬", "2450萬", "4000萬", "X", "2"], [114, "-", "羽", "結晶螺旋樹", "-", "900萬", "X", "X", "X", "1"], ["-", "136", "羽", "五轉", "職業等級180等(4轉40等)", "", "", "", "", ""], [127, "160", "羽", "永恆花園", "1250萬", "1500萬", "1800萬", "2850萬", "X", "1.3"], [128, "-", "羽", "星海巡遊", "賽季地圖", "", "", "", "", ""], [141, "-", "羽", "戰淵堡壘", "2000萬", "2600萬", "3000萬", "4600萬", "X", "1.45"], [144, "-", "羽", "天穹聖約", "羽國古遺物第二池", "", "", "", "", ""], [155, "-", "羽", "淨化之庭", "3250萬", "4300萬", "5050萬", "7500萬", "X", "1.65"], [159, "-", "羽", "虹彩星靈", "狐狸幻獸", "", "", "", "", ""], [169, "-", "羽", "秩序神殿", "5500萬", "6500萬", "8200萬", "1.15億", "X", "1.8"], [174, "-", "羽", "蒼輝古律", "羽國古遺物第三池", "", "", "", "", ""], [183, "-", "羽", "烈陽尖塔", "8450萬", "1億", "1.2億", "1.8億", "X", "2"], [197, "-", "羽", "君臨之巢", "1.25億", "1.45億", "1.8億", "2.5億", "3.5億", "2"], [215, "-", "哈帕迪", "奇巧鐘樓", "-", "2700萬", "X", "X", "X", "1"], ["-", "172", "哈帕迪", "六轉", "職業等級280等(5轉50等)", "", "", "", "", ""], ["-", "180", "哈帕迪", "幻獸同調", "", "", "", "", "", ""], [228, "190", "哈帕迪", "樂園海盜船", "3500萬", "4800萬", "5700萬", "8400萬", "X", "1.25"], [229, "-", "哈帕迪", "荒誕樂園", "賽季地圖", "", "", "", "", ""], [242, "-", "哈帕迪", "海皇淺艇", "6200萬", "7200萬", "8700萬", "1.3億", "X", "1.6"], [245, "-", "哈帕迪", "荒誕喜劇", "哈帕迪古遺物第二池", "", "", "", "", ""], [256, "-", "哈帕迪", "發條要塞", "9100萬", "1.1億", "1.35億", "1.9億", "X", "1.8"], [260, "-", "哈帕迪", "鬼術靈貓", "貓咪幻獸", "", "", "", "", ""], [270, "-", "哈帕迪", "天象觀測站", "1.45億", "1.75億", "2.1億", "3.05億", "X", "1.95"], [275, "-", "哈帕迪", "奇景漫想", "哈帕迪古遺物第三池", "", "", "", "", ""], [284, "-", "哈帕迪", "泰坦樂氣球", "2.2億", "2.56億", "3億", "4.6億", "X", "2"], [298, "-", "哈帕迪", "星空之城", "3.15億", "3.65億", "4.35億", "6.3億", "8.8億", "2"], [330, "-", "伊格尼斯", "冰棱尖塔", "-", "8200萬", "X", "X", "X", "1"], ["-", "198", "伊格尼斯", "七轉", "職業等級380等(6轉55等)", "", "", "", "", ""], [343, "220", "伊格尼斯", "黑岩遺跡", "1.1億", "1.3億", "1.56億", "2.3億", "X", "1.25"], [344, "-", "伊格尼斯", "霜焰之門", "賽季地圖", "", "", "", "", ""], [357, "-", "伊格尼斯", "永霜聖堂", "1.66億", "1.92億", "2.3億", "3.5億", "X", "1.45"], [360, "-", "伊格尼斯", "冰火幻歌", "伊格尼斯古遺物第二池", "", "", "", "", ""], [371, "-", "伊格尼斯", "炎獄王座", "2.4億", "2.8億", "3.4億", "5億", "X", "1.6"], [385, "-", "伊格尼斯", "月之宮殿", "3.58億", "4.15億", "5億", "7.5億", "X", "1.7"], [390, "-", "伊格尼斯", "均衡聖律", "伊格尼斯古遺物第三池", "", "", "", "", ""], [399, "-", "伊格尼斯", "赤炎之楔", "5.14億", "5.88億", "7.2億", "10.8億", "X", "1.95"], [413, "-", "伊格尼斯", "起源之門", "6.8億", "7.8億", "9.5億", "13.6億", "18億", "2"], [445, "-", "艾珀希", "颶風之柱", "-", "2.2億", "X", "X", "X", "1"], ["-", "230", "艾珀希", "八轉", "職業等級480等(7轉55等)", "", "", "", "", ""], [458, "250", "艾珀希", "潮汐靈殿", "2.9億", "3.5億", "4.2億", "6.2億", "X", "1.3"], [459, "-", "艾珀希", "裏世界", "賽季地圖", "", "", "", "", ""], [472, "-", "艾珀希", "焚晶融城", "4.2億", "5.1億", "6.1億", "9億", "X", "1.55"], [476, "-", "艾珀希", "瓊華古契", "艾珀希古遺物第二池", "", "", "", "", ""], [486, "-", "艾珀希", "磐岩斗陣", "6.6億", "8.2億", "9.7億", "14億", "X", ""], [500, "-", "艾珀希", "曜光聖庭", "10億", "12億", "14.5億", "21.5億", "X", ""], [506, "-", "艾珀希", "磐岩門陣", "艾珀希古遺物第三池", "", "", "", "", ""], [514, "-", "艾珀希", "幽蝕深淵", "15億", "18億", "21.7億", "32.2億", "X", "2"], [528, "-", "艾珀希", "天闕要塞", "22億", "25億", "31億", "44億", "55億", "2"]],PROGC={"森": "#cfe8c8", "山": "#f7b955", "澤": "#d6eaf8", "龍": "#f2b8b5", "羽": "#eeeeee", "哈帕迪": "#e8b4d8", "伊格尼斯": "#9fc6c2", "艾珀希": "#a9d18e"};
 function renderProg(){let v=$('#progOpen').value||document.getElementById('openDate').value||fmtDate(new Date());let base=new Date(v+'T00:00:00');
 $('#progOut').innerHTML=PROG.map(r=>{let d='-';if(typeof r[0]=='number'){let t=new Date(base);t.setDate(t.getDate()+r[0]-1);d=t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()}
@@ -459,6 +485,75 @@ function abClick(n){if(abMode=='start')abStart=(abStart==n?null:n);else if(abMod
 function abSetMode(m){abMode=m;abRender()}
 function abCycle(){abConvIdx=(abConvIdx+1)%3;abRender()}
 function abReset(){abType=+($('#abType')?$('#abType').value:0);abPage=0;abStart=abEnd=null;abExc.clear();abRender()}
+
+// ===== nation map =====
+const MAPCATS=['食材','開圖道具','轉盤','雕像'];
+const MAPCOLOR={'食材':'#e67e22','開圖道具':'#c9a227','轉盤':'#1a73e8','雕像':'#8e44c9'};
+let mapState={cat:'食材',nation:0,scale:1,x:0,y:0,hidden:{},hl:null,openGroup:null};
+function mapNation(){return (window.MAPDATA||[])[mapState.nation]}
+function mapXY(n,x,y){let b=n.bounds;return [(x-b[0])/(b[2]-b[0]),(b[3]-y)/(b[3]-b[1])]}
+function renderMap(){
+ let data=window.MAPDATA||[];let wrap=document.getElementById('mapWrap');if(!wrap)return;
+ if(!data.length){wrap.innerHTML='<p class="note" style="padding:16px">地圖資料載入失敗</p>';return}
+ document.getElementById('mapCats').innerHTML=MAPCATS.map(c=>`<button class="${c==mapState.cat?'on':''}" onclick="mapSetCat('${c}')">${c=='開圖道具'?'開圖':c}</button>`).join('');
+ let sel=document.getElementById('mapNation');
+ sel.innerHTML=data.map((n,i)=>`<option value="${i}" ${i==mapState.nation?'selected':''}>${n.name}</option>`).join('');
+ let n=mapNation(),b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
+ let items=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
+ let names=[...new Set(items.map(o=>o.it[1]))];
+ let marks=items.filter(o=>!mapState.hidden[mapState.cat+'|'+o.it[1]]).map(o=>{
+   let [fx,fy]=mapXY(n,o.it[2],o.it[3]);
+   return `<div class="mapmark ${mapState.hl==o.i?'hl':''}" title="${o.it[1]}（${o.it[4]}）" onclick="mapMarkClick(${o.i},event)" style="left:${fx*100}%;top:${fy*100}%;background:${MAPCOLOR[o.it[0]]}">${o.it[1][0]}</div>`}).join('');
+ let labels=n.labels.map(l=>{let [fx,fy]=mapXY(n,l[1],l[2]);return `<div class="maplabel" style="left:${fx*100}%;top:${fy*100}%">${l[0]}</div>`}).join('');
+ wrap.innerHTML=`<div class="mapstage" id="mapStage" style="width:${W}px;height:${Hh}px">
+ <img src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${labels}${marks}</div>
+ <div class="mapfilter"><b>篩選</b>${names.map(nm=>`<label><span>${nm}</span><button class="eye ${mapState.hidden[mapState.cat+'|'+nm]?'off':''}" title="顯示／隱藏" onclick="mapToggleEye('${nm.replace(/'/g,"\\'")}')">&#128065;</button></label>`).join('')||'<span>此國無此類</span>'}</div>
+ <div class="mapzoom"><button onclick="mapZoom(1.3)">+</button><button onclick="mapZoom(1/1.3)">−</button></div>`;
+ mapBindPan();mapApply();if(mapState._fit){mapFit();mapState._fit=false}
+ renderMapList();
+}
+function renderMapList(){
+ let data=window.MAPDATA||[];let el=document.getElementById('mapList');if(!el||!data.length)return;
+ // groups across all nations for current cat
+ let groups={};
+ data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name})}));
+ el.innerHTML=Object.keys(groups).sort().map(g=>{
+   let open=mapState.openGroup==g;
+   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}</span><small>${o.nation}　定位 ›</small></button>`).join(''):'';
+   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small></button>${rows}</div>`}).join('');
+}
+function mapToggleGroup(g){mapState.openGroup=mapState.openGroup==g?null:g;renderMapList()}
+function mapSetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;renderMap()}
+function mapSetNation(i){mapState.nation=i;mapState.hl=null;mapState._fit=true;renderMap()}
+function mapToggleEye(nm){let k=mapState.cat+'|'+nm;mapState.hidden[k]=!mapState.hidden[k];renderMap()}
+function mapMarkClick(i,ev){ev.stopPropagation();let n=mapNation(),it=n.items[i];mapState.hl=i;renderMap();alert(it[1]+'\n'+n.name+'・'+it[4])}
+function mapJump(ni,i){mapState.nation=ni;mapState.hl=i;renderMap();
+ let n=mapNation(),it=n.items[i],b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
+ let [fx,fy]=mapXY(n,it[2],it[3]);let wrap=document.getElementById('mapWrap');
+ mapState.scale=Math.max(mapState.scale,1.6);
+ mapState.x=wrap.clientWidth/2-fx*W*mapState.scale;
+ mapState.y=wrap.clientHeight/2-fy*Hh*mapState.scale;
+ mapApply();wrap.scrollIntoView({behavior:'smooth',block:'center'})}
+function mapApply(){let st=document.getElementById('mapStage');if(st)st.style.transform=`translate(${mapState.x}px,${mapState.y}px) scale(${mapState.scale})`}
+function mapFit(){let n=mapNation(),wrap=document.getElementById('mapWrap');if(!n||!wrap)return;
+ let b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
+ mapState.scale=Math.min(wrap.clientWidth/W,wrap.clientHeight/Hh);
+ mapState.x=(wrap.clientWidth-W*mapState.scale)/2;mapState.y=(wrap.clientHeight-Hh*mapState.scale)/2;mapApply()}
+function mapResetView(){mapState.hl=null;renderMap();mapFit()}
+function mapZoom(f){let wrap=document.getElementById('mapWrap');let cx=wrap.clientWidth/2,cy=wrap.clientHeight/2;
+ let ns=Math.min(6,Math.max(.15,mapState.scale*f));let r=ns/mapState.scale;
+ mapState.x=cx-(cx-mapState.x)*r;mapState.y=cy-(cy-mapState.y)*r;mapState.scale=ns;mapApply()}
+function mapBindPan(){let wrap=document.getElementById('mapWrap');let drag=null,pinch=null;
+ wrap.onpointerdown=e=>{if(e.target.closest('.mapfilter,.mapzoom,.mapmark'))return;drag={x:e.clientX,y:e.clientY,mx:mapState.x,my:mapState.y};wrap.setPointerCapture(e.pointerId)};
+ wrap.onpointermove=e=>{if(!drag)return;mapState.x=drag.mx+e.clientX-drag.x;mapState.y=drag.my+e.clientY-drag.y;mapApply()};
+ wrap.onpointerup=wrap.onpointercancel=()=>drag=null;
+ wrap.onwheel=e=>{e.preventDefault();mapZoom(e.deltaY<0?1.15:1/1.15)};
+ wrap.ontouchmove=e=>{if(e.touches.length==2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+   if(pinch)mapZoom(d/pinch);pinch=d}};
+ wrap.ontouchend=()=>pinch=null;
+}
+mapState._fit=true;
+
 show();
 addEventListener('load',()=>{try{show()}catch(e){console.error(e)}});
 </script></body></html>
