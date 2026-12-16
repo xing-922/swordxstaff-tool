@@ -423,7 +423,7 @@ H+=`<section id="ability"><h1>幻獸能力模擬</h1><div class="card">
 const SKRANKS=[['S1. 勇者及以下',2],['S1. 英雄',3],['S2. 超凡',5],['S3. 聖域',7],['S4. 傳奇',9],['S5. 天使',9],['S6. 神裔',9],['S7. 半神',9]];
 const SKBRANCH={'鬥士':['戰士','鬥士','狂戰士','征服者','破曉狂刃','瞬獄魔劍','星隕魔劍','煉獄魔刃','末日魔刃'],'騎士':['戰士','騎士','聖騎士','守護者','誓約聖騎','蒼穹聖騎','輝煌聖騎','神光天騎','救世天騎'],'術士':['法師','術士','魔導師','毀滅者','黯月魔導','爆裂魔導','虛空魔導','湮滅大師','終焉大師'],'賢者':['法師','賢者','祕術師','掌控者','奧法先知','真理賢王','全知賢王','命運織者','永恆智者']};
 H+=`<section id="skilllist"><h1>技能列表與轉職對比</h1><div class="card">
-<div class="sksel"><label>角色位階<select class="select" id="skRank" onchange="renderSkills()">${SKRANKS.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select></label>
+<div class="sksel"><label>搜尋技能<input class="input" id="skSearch" type="search" placeholder="輸入技能名" oninput="renderSkills()"></label><label>角色位階<select class="select" id="skRank" onchange="renderSkills()">${SKRANKS.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select></label>
 <label>數值品階<select class="select" id="skQual"><option value="0">稀有</option><option value="1">史詩</option><option value="2" selected>傳說</option><option value="3">奇蹟</option><option value="4">神話</option><option value="5">至高</option></select></label><label>技能等級<input class="input" id="skLevel" type="number" value="100" min="1" max="280" style="width:80px"></label><label>職業分類<select class="select" id="skProf" onchange="renderSkills()"><option value="">請選擇</option>${Object.keys(SKBRANCH).map(x=>`<option>${x}</option>`).join('')}</select></label></div>
 <div id="skOut"><p class="skhint">載入中…</p></div>
 <p class="note">先選角色位階，再選職業。傷害依所選技能等級與數值品階（品階帶最低階）計算，固定傷害曲線依技能轉職階；橘色效果字可點開說明。</p></div>
@@ -578,7 +578,9 @@ $('#petCanOut').textContent=`可到等級：${lv.join('、')}\n使用凍干：�
 const RANKF=[['稀有',0.49],['史詩',0.56],['傳說',0.7],['奇蹟',0.875],['神話',1.085],['至高',1.4]];
 
 function skIcon(x,cls){let u=SKICON[x[0]];return u?`<img loading="lazy" decoding="async" class="${cls}" src="${u}" alt="">`:`<span class="${cls} sknoicon">${x[0][0]}</span>`}
-function renderSkills(){let rankI=+$('#skRank').value,prof=$('#skProf').value,out=$('#skOut');
+function renderSkills(){let rankI=+$('#skRank').value,prof=$('#skProf').value,out=$('#skOut'),q=($('#skSearch')?$('#skSearch').value.trim():'');
+if(q){skShown=[];let list=D.skills.filter(x=>x[0].includes(q));
+out.innerHTML=list.length?'<div class="skgrid">'+list.map(x=>{let idx=skShown.length;skShown.push(x);return `<div class="skitem" onclick="openSkill(${idx})">${skIcon(x,'skimg')}<span>${x[0]}</span><small>${x[1]}・${x[3]}・${x[4]}</small></div>`}).join('')+'</div>':'<p class="skhint">查不到技能</p>';return}
 if(!prof){out.innerHTML='<p class="skhint">請先選擇角色位階和職業</p>';skShown=[];return}
 let maxT=SKRANKS[rankI][1],branch=SKBRANCH[prof];skShown=[];
 let html='';
