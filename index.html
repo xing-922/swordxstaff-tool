@@ -58,9 +58,9 @@ return `<section id="${id}"><h1>${title}</h1><div class="card"><h2>升級消耗<
 ${inp(id+'Cur','當前等級',0)}${inp(id+'Tgt','目標等級',1)}${inp(id+'Slots','槽位數',defSlots)}
 <button onclick="calcCost('${id}')">計算</button><div class="out" id="${id}Out"></div></div>
 <div class="card"><h2>計算可強化等級</h2>
-<label>各槽位等級（逗號分隔）<input id="${id}Levels" value="${Array(defSlots).fill(0).join(',')}"></label>
+<label>統一等級（每個槽位都這個等級，共${defSlots}個槽位）<input id="${id}Level" type="number" value="0"></label>
 ${names.map((n,i)=>inp(id+'Have'+i,'擁有'+n,0)).join('')}
-<button onclick="calcCan('${id}')">計算</button><div class="out" id="${id}CanOut"></div>
+<button onclick="calcCan('${id}',${defSlots})">計算</button><div class="out" id="${id}CanOut"></div>
 <p class="note">${note}</p>${extra}</div></section>`}
 H+=upgradePage('equip','裝備強化',D.equip,['粗煉石','精鍛石','羅拉'],5,'每部位消耗相同；精鍛石只在每5級出現。策略：優先強化等級最低的部位。');
 H+=upgradePage('treasure','古遺物強化',D.treasure,['時之砂','稀有時之砂','史詩時之砂','羅拉'],20,'20個槽位（光/暗/風/水/火×4）。低階時之砂合成高階的比例查不到，本工具分開計算不自動合成。');
@@ -77,7 +77,7 @@ H+=`<section id="pet"><h1>幻獸升級</h1><div class="card"><h2>升級消耗</h
 ${inp('petCur','當前等級',1)}${inp('petTgt','目標等級',20)}${inp('petSlots','幻獸陣位數',1)}
 <button onclick="calcPet()">計算</button><div class="out" id="petOut"></div></div>
 <div class="card"><h2>計算可升級等級</h2>
-<label>各幻獸等級（逗號分隔）<input id="petLevels" value="1,1,1,1"></label>
+<label>統一等級（每隻幻獸都這個等級，共4隻）<input id="petLevel" type="number" value="1"></label>
 ${inp('petHave0','普通凍干（50經驗）',0)}${inp('petHave1','優質凍干（400經驗）',0)}${inp('petHave2','精品凍干（2000經驗）',0)}
 <button onclick="calcPetCan()">計算</button><div class="out" id="petCanOut"></div></div></section>`;
 // ability
@@ -109,7 +109,7 @@ H+=`<section id="map"><h1>國度地圖</h1>
 $('#main').innerHTML=H;
 const UP={equip:[D.equip,['粗煉石','精鍛石','羅拉']],treasure:[D.treasure,['時之砂','稀有時之砂','史詩時之砂','羅拉']],skill:[D.skill,['歷戰精華']]};
 function calcCost(id){let[a,n]=UP[id];$('#'+id+'Out').textContent=costCalc(a,n,num(id+'Cur'),num(id+'Tgt'),num(id+'Slots',1))}
-function calcCan(id){let[a,n]=UP[id];let lv=document.getElementById(id+'Levels').value.split(',').map(x=>parseInt(x)||0);
+function calcCan(id,slots){let[a,n]=UP[id];let lv=Array(slots).fill(num(id+'Level'));
 let have=n.map((_,i)=>num(id+'Have'+i));$('#'+id+'CanOut').textContent=canCalc(a,n,lv,have)}
 function calcTimeline(){let open=new Date(document.getElementById('openDate').value+'T00:00:00');
 let rows=D.timeline.nodes.map(n=>{let d=new Date(open);let day=n.serverDay;
@@ -126,7 +126,7 @@ let need=D.rank[t][2]-D.rank[c][2];let have=num('rankHave');
 $('#rankOut').textContent=`總計需要：${D.rank[t][2]} - ${D.rank[c][2]} = ${need}\n已有碎片：${have}\n結果：${have>=need?'足夠':'不足（缺 '+(need-have)+'）'}`}
 function calcPet(){let need=Math.max(0,D.petExp[num('petTgt')]-D.petExp[num('petCur')])*num('petSlots',1);
 $('#petOut').textContent=`需要經驗：${fmt(need)}\n普通凍干：${fmt(Math.ceil(need/50))}／優質：${fmt(Math.ceil(need/400))}／精品：${fmt(Math.ceil(need/2000))}`}
-function calcPetCan(){let lv=document.getElementById('petLevels').value.split(',').map(x=>parseInt(x)||1);
+function calcPetCan(){let lv=Array(4).fill(Math.max(1,num('petLevel',1)));
 let exp=num('petHave0')*50+num('petHave1')*400+num('petHave2')*2000;let spent=0;
 while(true){let i=lv.indexOf(Math.min(...lv));let need=D.petExp[lv[i]+1]-D.petExp[lv[i]];
 if(need==null||spent+need>exp)break;spent+=need;lv[i]++}
