@@ -288,6 +288,12 @@ main span[style*="font-size"]{font-size:17px!important}
 #progress tbody tr{height:auto!important}
 #progress td:nth-child(1){min-width:52px}#progress td:nth-child(2){min-width:104px}#progress td:nth-child(3){min-width:52px}#progress td:nth-child(4){min-width:64px}#progress td:nth-child(5){min-width:150px}
 #progress td:nth-child(n+6){min-width:76px}
+
+/* skill selectors aligned 2-col */
+.sksel{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 14px!important;align-items:start}
+.sksel label{display:flex!important;flex-direction:column;gap:6px;margin:0!important;min-width:0!important}
+.sksel select,.sksel input{width:100%!important;height:42px!important;box-sizing:border-box!important;margin:0!important}
+@media(max-width:520px){.sksel{grid-template-columns:1fr 1fr;gap:8px 10px!important}}
 </style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
