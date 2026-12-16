@@ -170,7 +170,7 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .skbody{padding:14px 16px}.skrow{display:flex;justify-content:space-between;padding:5px 0;color:#444}
 .skdesc{color:#333;line-height:1.6}
 .skclose{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;padding:0}
-</style></head><body>
+</style><style>/*visibility guard*/main{display:block!important;visibility:visible!important;opacity:1!important}section{display:none!important}section.on{display:block!important;visibility:visible!important;opacity:1!important}</style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
@@ -185,9 +185,11 @@ const _lazy={};function loadJS(src){if(_lazy[src])return _lazy[src];_lazy[src]=n
 document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==id));$('#nav').classList.remove('open');window.scrollTo(0,0);
 if(!window._pageInit)window._pageInit={};
+try{
 if(!window._pageInit[id]){window._pageInit[id]=1;
 if(id=='timeline')calcTimeline();else if(id=='ability')loadJS('pet-icons.js').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='progress')renderProg();}
-else if(id=='timeline')scrollTlToday()}
+else if(id=='timeline')scrollTlToday();
+}catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}}
 addEventListener('hashchange',show);
 const num=(id,d=0)=>{let v=parseFloat(document.getElementById(id).value);return isNaN(v)?d:v};
 function costCalc(arr,names,cur,tgt,slots){let c=arr[Math.min(cur,arr.length-1)],t=arr[Math.min(tgt,arr.length-1)];
@@ -200,7 +202,7 @@ return `可到等級：${levels.join('、')}\n消耗：`+names.map((n,j)=>`${n} 
 const inp=(id,label,val)=>`<label>${label} <input class="input" id="${id}" type="number" value="${val}"></label>`;
 let H='';
 // timeline
-H+=`<section id="timeline"><h1>賽季時間線</h1><div class="card">
+H+=`<section id="timeline" class="on"><h1>賽季時間線</h1><div class="card">
 <div class="tlhead"><div>開服天數 <span class="days" id="tlDayCount">—</span> 天</div><div style="text-align:right"><div id="tlOpenLabel">2026年11月14日</div><a onclick="openTlModal()">修改 &gt;</a></div></div>
 <div class="modal" id="tlModal"><div class="sheet" style="position:relative">
 <button type="button" aria-label="關閉" title="關閉" onclick="closeTlModal()" style="position:sticky;top:0;float:right;z-index:2;width:36px;height:36px;margin:-6px -6px 0 8px;border:0;border-radius:50%;background:#2a2e36;color:#e8eaed;font-size:20px;line-height:1;cursor:pointer">✕</button>
@@ -277,7 +279,7 @@ H+=`<section id="ability"><h1>幻獸能力模擬</h1><div class="card">
 <button class="btn on" id="abModeEnd" onclick="abSetMode('end')">選終點</button>
 <button class="btn" id="abModeExc" onclick="abSetMode('exc')">排除</button>
 <button class="btn" onclick="abReset()">重置</button></div>
-<div class="abgrid" id="abGrid"></div><div class="ablegend"><span><i style="background:#c1272d"></i>攻擊</span><span><i style="background:#4e9a2f"></i>生命</span><span><i style="background:#d99a16"></i>防禦</span><span><i style="background:#8e44c9"></i>速度</span><span><i style="background:#1a6fd4"></i>特殊</span><span>黃線＝已選路徑</span></div>
+<div class="abgrid" id="abGrid"><p class="note" style="padding:16px">載入中…</p></div><div class="ablegend"><span><i style="background:#c1272d"></i>攻擊</span><span><i style="background:#4e9a2f"></i>生命</span><span><i style="background:#d99a16"></i>防禦</span><span><i style="background:#8e44c9"></i>速度</span><span><i style="background:#1a6fd4"></i>特殊</span><span>黃線＝已選路徑</span></div>
 <p class="note">節點消耗為該節點升滿10級總和（拆包 pet_ability_prop 90,450列）；換算 4藍=1紫、4紫=1橙。選終點自動選前置路徑，選起點扣除已解鎖前置，排除節點不計且其後節點不選。類型名稱依語言表：輸出型、守護型、輔助型。</p>
 </div></section>`;
 // skill list
@@ -286,13 +288,13 @@ const SKBRANCH={'鬥士':['戰士','鬥士','狂戰士','征服者','破曉狂�
 H+=`<section id="skilllist"><h1>技能列表與轉職對比</h1><div class="card">
 <div class="sksel"><label>角色位階<select class="select" id="skRank" onchange="renderSkills()">${SKRANKS.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select></label>
 <label>職業分類<select class="select" id="skProf" onchange="renderSkills()"><option value="">請選擇</option>${Object.keys(SKBRANCH).map(x=>`<option>${x}</option>`).join('')}</select></label></div>
-<div id="skOut"></div>
+<div id="skOut"><p class="skhint">載入中…</p></div>
 <p class="note">先選角色位階，再選職業。傷害倍率為基礎值，各階倍率＝基礎×階級係數（稀有0.49／史詩0.56／傳說0.70／奇蹟0.875／神話1.085／至高1.4）；固定傷害隨技能等級變化，表內無100級固定值，未列不猜。位階對應轉職為賽季進度推論（S1英雄=3轉為影片確認）。</p></div>
 <div class="modal" id="skModal" onclick="if(event.target==this)closeSkill()"><div class="skcard" id="skCard"></div></div></section>`;
 // partners
 H+=`<section id="partners"><h1>夥伴好感度</h1>
 <label>搜尋夥伴 <input class="input" id="paSearch" oninput="renderPartners()"></label>
-<div id="paOut"></div><p class="note">特殊屬性為好感度100級數值（level_prop_npc_friendship.csv拆包）；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
+<div id="paOut"><p class="note">載入中…</p></div><p class="note">特殊屬性為好感度100級數值（level_prop_npc_friendship.csv拆包）；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
 // map
 H+=`<section id="map"><h1>國度地圖</h1>
 <div class="card"><h2>食材</h2>${D.map.ingredients.map(x=>`<p><b>${x[0]}</b>：${x[1].join('、')}</p>`).join('')}
@@ -428,4 +430,5 @@ function abSetMode(m){abMode=m;abRender()}
 function abCycle(){abConvIdx=(abConvIdx+1)%3;abRender()}
 function abReset(){abType=+($('#abType')?$('#abType').value:0);abPage=0;abStart=abEnd=null;abExc.clear();abRender()}
 show();
+addEventListener('load',()=>{try{show()}catch(e){console.error(e)}});
 </script></body></html>
