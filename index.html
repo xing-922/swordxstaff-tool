@@ -176,13 +176,14 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .mapbar .cats{display:flex;gap:6px;flex-wrap:wrap}
 .mapbar button{background:#2a2e36;color:#e8eaed;padding:7px 14px;border-radius:8px}
 .mapbar button.on{background:#1a73e8;color:#fff;font-weight:800}
-.mapwrap{position:relative;height:72vh;min-height:420px;background:#101216;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+.mapwrap{position:relative;height:54vh;min-height:320px;max-height:560px;background:#101216;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
 .mapwrap:active{cursor:grabbing}
-.mapstage{position:absolute;left:0;top:0;transform-origin:0 0}
+.mapstage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
 .mapstage img{display:block;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
 .mapmark{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px #0009;z-index:3}.mapmark img{width:22px;height:22px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}.mapmark.hasimg{background:transparent!important;border:none;box-shadow:none;width:24px;height:24px;margin:-12px 0 0 -12px}.mapico{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px}.mapfilter.closed{min-width:0;padding:6px 8px}.mapfilter.closed .mapfilterbody{display:none}.mapfilterhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.mapfilterhead button{padding:2px 8px}
 .mapmark.hl{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px;z-index:6;animation:mappulse 1s infinite alternate}
 @keyframes mappulse{from{box-shadow:0 0 0 4px #f2994a99}to{box-shadow:0 0 0 12px #f2994a33}}
+.mapvillage{position:absolute;border:2px dashed #ffd60a;background:#ffd60a14;border-radius:6px;z-index:1;pointer-events:none}.mapvillage span{position:absolute;left:-2px;top:-2px;transform:translateY(-100%);background:#ffd60a;color:#1c2430;font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px 6px 0 0;white-space:nowrap}
 .maplabel{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;pointer-events:none;z-index:2}
 .mapfilter{position:absolute;left:10px;top:10px;z-index:8;background:#16181de8;border-radius:10px;padding:10px 12px;color:#e8eaed;max-height:60%;overflow:auto;min-width:170px}
 .mapfilter b{display:block;margin-bottom:6px}
@@ -191,6 +192,24 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .mapfilter .eye.off{opacity:.3;text-decoration:line-through}
 .mapzoom{position:absolute;right:12px;bottom:70px;z-index:8;display:flex;flex-direction:column;gap:6px}
 .mapzoom button{width:42px;height:42px;border-radius:50%;background:#16181de8;color:#fff;font-size:20px;padding:0}
+.mapsheetbg{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:flex-end}
+.mapsheet{background:#171a20;color:#e8eaed;width:100%;height:68vh;max-height:720px;border-radius:18px 18px 0 0;display:flex;overflow:hidden;box-shadow:0 -8px 30px #000c}
+.maprail{width:78px;flex:0 0 78px;background:#101216;display:flex;flex-direction:column;padding-top:8px}
+.maprail button{background:none;color:#9aa3b2;padding:16px 4px;border-radius:0;border-left:4px solid transparent;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.maprail button.on{color:#4da3ff;border-left-color:#1a73e8;background:#1d2027;font-weight:800}
+.maprail .mapico{width:28px;height:28px;margin:0}
+.mapsheetmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.mapsheethead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #2a2e36}
+.mapsheethead .tabs{display:flex;gap:18px;flex:1;justify-content:center}
+.mapsheethead .tabs button{background:none;color:#9aa3b2;padding:6px 2px;border-radius:0;font-size:16px}
+.mapsheethead .tabs button.on{color:#f2f4f7;font-weight:800;border-bottom:3px solid #1a73e8}
+.mapsheetbody{overflow:auto;padding:12px 14px 24px}
+.mapnationcard{border:1px solid;border-radius:14px;padding:16px;margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.mapnationcard h3{margin:0 0 6px;font-size:22px}
+.mapnationcard p{margin:0;color:#c7cdd6;line-height:1.55}
+.mapgo{margin-left:auto;flex:0 0 auto;background:transparent;border:1.5px solid;border-radius:999px;padding:8px 18px;font-weight:800}
+.maptopbar{width:100%;display:flex;align-items:center;gap:10px;background:#1d2027;color:#f2f4f7;border:1px solid #333842;border-radius:12px;padding:13px 16px;font-size:17px;text-align:left}
+.maptopbar .sel{margin-left:auto;color:#4da3ff;font-weight:800}
 .maplist{margin-top:10px}
 .mapgroup{border:1px solid #333842;border-radius:10px;margin:8px 0;overflow:hidden}
 .mapgroup>button{width:100%;text-align:left;background:#1d2027;color:#f2f4f7;padding:10px 12px;border-radius:0;font-weight:800}
@@ -323,25 +342,10 @@ H+=`<section id="partners"><h1>夥伴好感度</h1>
 <div id="paOut"><p class="note">載入中…</p></div><p class="note">特殊屬性只列名稱；禮物為喜好禮物與倍率，圖標為遊戲內圖。點國度展開／收合。</p></section>`;
 // map
 H+=`<section id="map"><h1>國度地圖</h1>
-<div class="mapbar"><div class="cats" id="mapCats"></div>
-<select class="select" id="mapNation" onchange="mapSetNation(+this.value)"></select>
-<button onclick="mapResetView()">重置視角</button></div>
+<div class="mapbar" id="mapBar"></div>
 <div class="mapwrap" id="mapWrap"><p class="note" style="padding:16px">載入中…</p></div>
+<div id="mapSheet"></div>
 <div class="maplist" id="mapList"></div>
-<div class="card"><h2>食材生成／採集規則</h2>
-<p>食材採集點位置固定，不是採完等固定幾小時再生。拆包週期表是<b>每日採集次數上限</b>，每日 08:00 重置；上限依品質分組計算，同組所有國度、所有食材共用次數，不是每種食材各算。</p>
-<p><b>地點規律</b></p>
-<ul>
-<li>每國固定 3 種有限食材：普通 1 種、稀有 1 種、史詩 1 種</li>
-<li>採集點數量：普通最多、稀有次之、史詩最少（8 國合計普通 385 點、稀有 236 點、史詩 121 點）</li>
-<li>沒有再生間隔：不是每隔幾小時長一次，只有每日採集次數上限，每日 08:00 重置</li>
-</ul>
-<ul>
-<li><b>普通食材：每日最多採 20 次</b><br>馬鈴薯、刺刺果、水舞葉、豆子、蘭香茸、南瓜、火龍果、青晶藍莓</li>
-<li><b>稀有食材：每日最多採 10 次</b><br>嘟嘟莓、甲殼栗、花瓣魚、竹筍、雲海螺、跳跳果、海蝦、黑曜海參</li>
-<li><b>史詩食材：每日最多採 5 次</b><br>藍鳥蛋、綠洲之星、八爪魚、大螯蟹、陽光果、水晶鳳梨、冰晶果、粉鑽果</li>
-</ul>
-<p class="note">地圖上只保留這三組有限採集食材；青禾、海之淚、蘑菇、銅玫瑰等無週期上限的無限採集物不列入。採集點在公共區域，其他玩家也可能先採走。</p></div>
 <p class="note">地圖與位置為台服拆包 minimap／實體座標。左上篩選眼睛開關標記；點下方清單跳到該位置置中高亮；地圖可拖動、滾輪或按鈕縮放，點標記看名稱。</p></section>`;
 const PROG=[[1, "-", "森", "世界之樹", "-", "3.6萬", "X", "X", "X", "1"], [4, "-", "山", "山之國-機神山", "-", "18萬", "X", "X", "X", "1"], ["-", "44", "山", "二轉", "職業等級20等(1轉18等)", "", "", "", "", ""], [12, "-", "澤", "海之宮遺跡", "-", "58萬", "X", "X", "X", "1"], ["-", "82", "澤", "三轉", "職業等級48等(2轉16等)", "", "", "", "", ""], [24, "100", "澤", "原水大社", "93萬", "145萬", "205萬", "X", "X", "1.6"], [26, "-", "澤", "鯨背島", "賽季地圖", "", "", "", "", ""], [33, "-", "澤", "黃泉閣", "225萬", "275萬", "390萬", "620萬", "X", "2"], [47, "-", "龍", "風魔峽", "-", "235萬", "X", "X", "X", "1"], ["-", "106", "龍", "四轉", "職業等級89等(3轉19等)", "", "", "", "", ""], ["-", "108", "龍", "幻獸實體化", "", "", "", "", "", ""], ["-", "116", "龍", "雙影幻境", "", "", "", "", "", ""], [60, "130", "龍", "將軍嶺", "355萬", "500萬", "600萬", "X", "X", "1.5"], [71, "-", "龍", "通天塔", "賽季地圖", "", "", "", "", ""], [73, "-", "龍", "青雲觀", "620萬", "770萬", "980萬", "X", "X", "1.8"], [78, "-", "龍", "道衍天機", "龍國古遺物第二池", "", "", "", "", ""], [86, "-", "龍", "古劍城", "1000萬", "1250萬", "1580萬", "X", "X", "2"], [92, "-", "龍", "竹林仙君", "熊貓幻獸", "", "", "", "", ""], [99, "-", "龍", "仙海雲舟", "1650萬", "2000萬", "2450萬", "4000萬", "X", "2"], [114, "-", "羽", "結晶螺旋樹", "-", "900萬", "X", "X", "X", "1"], ["-", "136", "羽", "五轉", "職業等級180等(4轉40等)", "", "", "", "", ""], [127, "160", "羽", "永恆花園", "1250萬", "1500萬", "1800萬", "2850萬", "X", "1.3"], [128, "-", "羽", "星海巡遊", "賽季地圖", "", "", "", "", ""], [141, "-", "羽", "戰淵堡壘", "2000萬", "2600萬", "3000萬", "4600萬", "X", "1.45"], [144, "-", "羽", "天穹聖約", "羽國古遺物第二池", "", "", "", "", ""], [155, "-", "羽", "淨化之庭", "3250萬", "4300萬", "5050萬", "7500萬", "X", "1.65"], [159, "-", "羽", "虹彩星靈", "狐狸幻獸", "", "", "", "", ""], [169, "-", "羽", "秩序神殿", "5500萬", "6500萬", "8200萬", "1.15億", "X", "1.8"], [174, "-", "羽", "蒼輝古律", "羽國古遺物第三池", "", "", "", "", ""], [183, "-", "羽", "烈陽尖塔", "8450萬", "1億", "1.2億", "1.8億", "X", "2"], [197, "-", "羽", "君臨之巢", "1.25億", "1.45億", "1.8億", "2.5億", "3.5億", "2"], [215, "-", "哈帕迪", "奇巧鐘樓", "-", "2700萬", "X", "X", "X", "1"], ["-", "172", "哈帕迪", "六轉", "職業等級280等(5轉50等)", "", "", "", "", ""], ["-", "180", "哈帕迪", "幻獸同調", "", "", "", "", "", ""], [228, "190", "哈帕迪", "樂園海盜船", "3500萬", "4800萬", "5700萬", "8400萬", "X", "1.25"], [229, "-", "哈帕迪", "荒誕樂園", "賽季地圖", "", "", "", "", ""], [242, "-", "哈帕迪", "海皇淺艇", "6200萬", "7200萬", "8700萬", "1.3億", "X", "1.6"], [245, "-", "哈帕迪", "荒誕喜劇", "哈帕迪古遺物第二池", "", "", "", "", ""], [256, "-", "哈帕迪", "發條要塞", "9100萬", "1.1億", "1.35億", "1.9億", "X", "1.8"], [260, "-", "哈帕迪", "鬼術靈貓", "貓咪幻獸", "", "", "", "", ""], [270, "-", "哈帕迪", "天象觀測站", "1.45億", "1.75億", "2.1億", "3.05億", "X", "1.95"], [275, "-", "哈帕迪", "奇景漫想", "哈帕迪古遺物第三池", "", "", "", "", ""], [284, "-", "哈帕迪", "泰坦樂氣球", "2.2億", "2.56億", "3億", "4.6億", "X", "2"], [298, "-", "哈帕迪", "星空之城", "3.15億", "3.65億", "4.35億", "6.3億", "8.8億", "2"], [330, "-", "伊格尼斯", "冰棱尖塔", "-", "8200萬", "X", "X", "X", "1"], ["-", "198", "伊格尼斯", "七轉", "職業等級380等(6轉55等)", "", "", "", "", ""], [343, "220", "伊格尼斯", "黑岩遺跡", "1.1億", "1.3億", "1.56億", "2.3億", "X", "1.25"], [344, "-", "伊格尼斯", "霜焰之門", "賽季地圖", "", "", "", "", ""], [357, "-", "伊格尼斯", "永霜聖堂", "1.66億", "1.92億", "2.3億", "3.5億", "X", "1.45"], [360, "-", "伊格尼斯", "冰火幻歌", "伊格尼斯古遺物第二池", "", "", "", "", ""], [371, "-", "伊格尼斯", "炎獄王座", "2.4億", "2.8億", "3.4億", "5億", "X", "1.6"], [385, "-", "伊格尼斯", "月之宮殿", "3.58億", "4.15億", "5億", "7.5億", "X", "1.7"], [390, "-", "伊格尼斯", "均衡聖律", "伊格尼斯古遺物第三池", "", "", "", "", ""], [399, "-", "伊格尼斯", "赤炎之楔", "5.14億", "5.88億", "7.2億", "10.8億", "X", "1.95"], [413, "-", "伊格尼斯", "起源之門", "6.8億", "7.8億", "9.5億", "13.6億", "18億", "2"], [445, "-", "艾珀希", "颶風之柱", "-", "2.2億", "X", "X", "X", "1"], ["-", "230", "艾珀希", "八轉", "職業等級480等(7轉55等)", "", "", "", "", ""], [458, "250", "艾珀希", "潮汐靈殿", "2.9億", "3.5億", "4.2億", "6.2億", "X", "1.3"], [459, "-", "艾珀希", "裏世界", "賽季地圖", "", "", "", "", ""], [472, "-", "艾珀希", "焚晶融城", "4.2億", "5.1億", "6.1億", "9億", "X", "1.55"], [476, "-", "艾珀希", "瓊華古契", "艾珀希古遺物第二池", "", "", "", "", ""], [486, "-", "艾珀希", "磐岩斗陣", "6.6億", "8.2億", "9.7億", "14億", "X", ""], [500, "-", "艾珀希", "曜光聖庭", "10億", "12億", "14.5億", "21.5億", "X", ""], [506, "-", "艾珀希", "磐岩門陣", "艾珀希古遺物第三池", "", "", "", "", ""], [514, "-", "艾珀希", "幽蝕深淵", "15億", "18億", "21.7億", "32.2億", "X", "2"], [528, "-", "艾珀希", "天闕要塞", "22億", "25億", "31億", "44億", "55億", "2"]],PROGC={"森": "#cfe8c8", "山": "#f7b955", "澤": "#d6eaf8", "龍": "#f2b8b5", "羽": "#eeeeee", "哈帕迪": "#e8b4d8", "伊格尼斯": "#9fc6c2", "艾珀希": "#a9d18e"};
 function renderProg(){let v=$('#progOpen').value||document.getElementById('openDate').value||fmtDate(new Date());let base=new Date(v+'T00:00:00');
@@ -502,8 +506,10 @@ function abReset(){abType=+($('#abType')?$('#abType').value:0);abPage=0;abStart=
 
 // ===== nation map =====
 const MAPCATS=['食材','開圖道具','轉盤','雕像'];
+const MAPVILLAGES={'森之國':['歸木村',126,91,139,104],'山之國':['堡壘鎮',180,94,195,114],'澤之國':['溫泉鄉',196,71,218,81],'龍之國':['從雲鄉',160,109,175,122],'羽之國':['英傑廣場',131,151,151,171],'哈帕迪':['歡宴廣場',26,214,45,231]};
+const MAPNATIONCOLOR=['#57b87a','#d9a441','#4da3d9','#e0655f','#3ec6b8','#e08a3c','#7f9fd4','#8fce62'];
 const MAPCOLOR={'食材':'#e67e22','開圖道具':'#c9a227','轉盤':'#1a73e8','雕像':'#8e44c9'};
-let mapState={cat:'食材',nation:0,scale:1,x:0,y:0,hidden:{},hl:null,openGroup:null,filterOpen:true};
+let mapState={cat:'食材',nation:0,scale:1,x:0,y:0,hidden:{},hl:null,openGroup:null,filterOpen:true,sheetOpen:false,sheetTab:'nation'};
 function mapIcon(cat,name){let I=window.MAPICONS||{};return I[cat+'|'+name]||I['_cat|'+cat]||''}
 function mapIconImg(cat,name){let u=mapIcon(cat,name);return u?`<img class="mapico" loading="lazy" src="${u}" alt="">`:''}
 function mapToggleFilter(){mapState.filterOpen=!mapState.filterOpen;renderMap()}
@@ -512,9 +518,8 @@ function mapXY(n,x,y){let b=n.bounds;return [(x-b[0])/(b[2]-b[0]),(b[3]-y)/(b[3]
 function renderMap(){
  let data=window.MAPDATA||[];let wrap=document.getElementById('mapWrap');if(!wrap)return;
  if(!data.length){wrap.innerHTML='<p class="note" style="padding:16px">地圖資料載入失敗</p>';return}
- document.getElementById('mapCats').innerHTML=MAPCATS.map(c=>`<button class="${c==mapState.cat?'on':''}" onclick="mapSetCat('${c}')">${mapIconImg(c,c)}${c=='開圖道具'?'開圖':c}</button>`).join('');
- let sel=document.getElementById('mapNation');
- sel.innerHTML=data.map((n,i)=>`<option value="${i}" ${i==mapState.nation?'selected':''}>${n.name}</option>`).join('');
+ let bar=document.getElementById('mapBar');
+ if(bar)bar.innerHTML=`<button class="maptopbar" onclick="mapOpenSheet()">${mapIconImg(mapState.cat,mapState.cat)}<b>${mapState.cat=='開圖道具'?'開圖':mapState.cat}</b><span style="color:#9aa3b2">${data[mapState.nation].name}</span><span class="sel">選擇地圖 ›</span></button><button title="重置視角" onclick="mapResetView()">↺</button>`;
  let n=mapNation(),b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
  let items=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
  let names=[...new Set(items.map(o=>o.it[1]))];
@@ -522,52 +527,109 @@ function renderMap(){
    let [fx,fy]=mapXY(n,o.it[2],o.it[3]);
    let ic=mapIcon(o.it[0],o.it[1]);return `<div class="mapmark ${ic?'hasimg':''} ${mapState.hl==o.i?'hl':''}" title="${o.it[1]}（${o.it[4]}）" onclick="mapMarkClick(${o.i},event)" style="left:${fx*100}%;top:${fy*100}%;background:${MAPCOLOR[o.it[0]]}">${ic?`<img loading="lazy" src="${ic}" alt="">`:o.it[1][0]}</div>`}).join('');
  let labels=n.labels.map(l=>{let [fx,fy]=mapXY(n,l[1],l[2]);return `<div class="maplabel" style="left:${fx*100}%;top:${fy*100}%">${l[0]}</div>`}).join('');
+ let vil=MAPVILLAGES[n.name];let village='';
+ if(vil){let [vx1,vy1]=mapXY(n,vil[1],vil[4]);let [vx2,vy2]=mapXY(n,vil[3],vil[2]);
+  village=`<div class="mapvillage" style="left:${vx1*100}%;top:${vy1*100}%;width:${(vx2-vx1)*100}%;height:${(vy2-vy1)*100}%"><span>${vil[0]}</span></div>`}
  wrap.innerHTML=`<div class="mapstage" id="mapStage" style="width:${W}px;height:${Hh}px">
- <img src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${labels}${marks}</div>
+ <img src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${village}${labels}${marks}</div>
  <div class="mapfilter ${mapState.filterOpen?'':'closed'}"><div class="mapfilterhead"><b>篩選</b><button title="${mapState.filterOpen?'收合':'展開'}" onclick="mapToggleFilter()">${mapState.filterOpen?'收合 ‹':'›'}</button></div><div class="mapfilterbody">${names.map(nm=>`<label><span>${mapIconImg(mapState.cat,nm)}${nm}</span><button class="eye ${mapState.hidden[mapState.cat+'|'+nm]?'off':''}" title="顯示／隱藏" onclick="mapToggleEye('${nm.replace(/'/g,"\\'")}')">&#128065;</button></label>`).join('')||'<span>此國無此類</span>'}</div></div>
  <div class="mapzoom"><button onclick="mapZoom(1.3)">+</button><button onclick="mapZoom(1/1.3)">−</button></div>`;
  mapBindPan();mapApply();if(mapState._fit){mapFit();mapState._fit=false}
  renderMapList();
 }
-function renderMapList(){
- let data=window.MAPDATA||[];let el=document.getElementById('mapList');if(!el||!data.length)return;
- // groups across all nations for current cat
- let groups={};
- data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name})}));
- el.innerHTML=Object.keys(groups).sort().map(g=>{
+function renderMapList(){let el=document.getElementById('mapList');if(el)el.innerHTML='';renderMapSheet()}
+function mapOpenSheet(){mapState.sheetOpen=true;renderMapSheet()}
+function mapCloseSheet(){mapState.sheetOpen=false;renderMapSheet()}
+function mapSheetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;mapState.sheetTab='nation';renderMap()}
+function mapSheetTab(t){mapState.sheetTab=t;mapState.openGroup=null;renderMapSheet()}
+function mapGoNation(ni){mapState.nation=ni;mapState.hl=null;mapState.sheetOpen=false;mapState._fit=true;renderMap()}
+function renderMapSheet(){
+ let el=document.getElementById('mapSheet');if(!el)return;
+ let data=window.MAPDATA||[];
+ if(!mapState.sheetOpen||!data.length){el.innerHTML='';return}
+ let rail=MAPCATS.map(c=>`<button class="${c==mapState.cat?'on':''}" onclick="mapSheetCat('${c}')">${mapIconImg(c,c)}<span>${c=='開圖道具'?'開圖':c}</span></button>`).join('');
+ let head=mapState.cat=='食材'
+  ?`<div class="tabs"><button class="on">國度</button></div>`
+  :`<div class="tabs"><button class="${mapState.sheetTab=='nation'?'on':''}" onclick="mapSheetTab('nation')">國度分組</button><button class="${mapState.sheetTab=='item'?'on':''}" onclick="mapSheetTab('item')">道具分組</button></div>`;
+ let body='';
+ if(mapState.cat!='食材'&&mapState.sheetTab=='item'){
+  let groups={};
+  data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name})}));
+  body=Object.keys(groups).sort().map(g=>{
    let open=mapState.openGroup==g;
-   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}</span><small>${o.nation}　定位 ›</small></button>`).join(''):'';
-   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small></button>${rows}</div>`}).join('');
+   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
+   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small></button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
+ }else{
+  body=data.map((n,ni)=>{
+   let names=[...new Set(n.items.filter(it=>it[0]==mapState.cat).map(it=>it[1]))];
+   let col=MAPNATIONCOLOR[ni%MAPNATIONCOLOR.length];
+   let gem=(mapState.cat=='食材'&&['龍之國','羽之國','哈帕迪'].includes(n.name))?'<br>（全圖隨機刷新寶石）':'';
+   let label=mapState.cat=='食材'?'食材':mapState.cat=='開圖道具'?'開圖道具':mapState.cat;
+   return `<div class="mapnationcard" style="border-color:${col}66;background:${col}1f"><div><h3 style="color:${col}">${n.name}</h3><p>${names.length?label+'：'+names.join('、')+gem:'此國無'+label}</p></div><button class="mapgo" style="color:${col};border-color:${col}" onclick="mapGoNation(${ni})">前往 ›</button></div>`}).join('');
+  if(mapState.cat=='食材')body+=`<div class="card" style="margin-top:4px"><h2>食材生成／採集規則</h2>
+<p>食材採集點位置固定，不是採完等固定幾小時再生。拆包週期表是<b>每日採集次數上限</b>，每日 08:00 重置；上限依品質分組計算，同組所有國度、所有食材共用次數，不是每種食材各算。</p>
+<p><b>地點規律</b></p>
+<ul>
+<li>每國固定 3 種有限食材：普通 1 種、稀有 1 種、史詩 1 種</li>
+<li>採集點數量：普通最多、稀有次之、史詩最少（8 國合計普通 385 點、稀有 236 點、史詩 121 點）</li>
+</ul>
+<ul>
+<li><b>普通食材：每日最多採 20 次</b><br>馬鈴薯、刺刺果、水舞葉、豆子、蘭香茸、南瓜、火龍果、青晶藍莓</li>
+<li><b>稀有食材：每日最多採 10 次</b><br>嘟嘟莓、甲殼栗、花瓣魚、竹筍、雲海螺、跳跳果、海蝦、黑曜海參</li>
+<li><b>史詩食材：每日最多採 5 次</b><br>藍鳥蛋、綠洲之星、八爪魚、大螯蟹、陽光果、水晶鳳梨、冰晶果、粉鑽果</li>
+</ul>
+<p class="note">地圖上只保留這三組有限採集食材；青禾、海之淚、蘑菇、銅玫瑰等無週期上限的無限採集物不列入。採集點在公共區域，其他玩家也可能先採走。</p></div>`;
+ }
+ el.innerHTML=`<div class="mapsheetbg" onclick="if(event.target==this)mapCloseSheet()"><div class="mapsheet"><div class="maprail">${rail}</div><div class="mapsheetmain"><div class="mapsheethead">${head}<button title="關閉" onclick="mapCloseSheet()">✕</button></div><div class="mapsheetbody">${body}</div></div></div></div>`;
 }
-function mapToggleGroup(g){mapState.openGroup=mapState.openGroup==g?null:g;renderMapList()}
+function mapToggleGroup(g){mapState.openGroup=mapState.openGroup==g?null:g;renderMapSheet()}
 function mapSetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;renderMap()}
 function mapSetNation(i){mapState.nation=i;mapState.hl=null;mapState._fit=true;renderMap()}
 function mapToggleEye(nm){let k=mapState.cat+'|'+nm;mapState.hidden[k]=!mapState.hidden[k];renderMap()}
 function mapMarkClick(i,ev){ev.stopPropagation();let n=mapNation(),it=n.items[i];mapState.hl=i;renderMap();alert(it[1]+'\n'+n.name+'・'+it[4])}
-function mapJump(ni,i){mapState.nation=ni;mapState.hl=i;renderMap();
+function mapJump(ni,i){mapState.nation=ni;mapState.hl=i;mapState.sheetOpen=false;renderMap();
  let n=mapNation(),it=n.items[i],b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
  let [fx,fy]=mapXY(n,it[2],it[3]);let wrap=document.getElementById('mapWrap');
  mapState.scale=Math.max(mapState.scale,1.6);
  mapState.x=wrap.clientWidth/2-fx*W*mapState.scale;
  mapState.y=wrap.clientHeight/2-fy*Hh*mapState.scale;
  mapApply();wrap.scrollIntoView({behavior:'smooth',block:'center'})}
-function mapApply(){let st=document.getElementById('mapStage');if(st)st.style.transform=`translate(${mapState.x}px,${mapState.y}px) scale(${mapState.scale})`}
+let mapRaf=0;
+function mapApply(){if(mapRaf)return;mapRaf=requestAnimationFrame(()=>{mapRaf=0;let st=document.getElementById('mapStage');if(st)st.style.transform=`translate3d(${mapState.x.toFixed(2)}px,${mapState.y.toFixed(2)}px,0) scale(${mapState.scale.toFixed(5)})`})}
 function mapFit(){let n=mapNation(),wrap=document.getElementById('mapWrap');if(!n||!wrap)return;
  let b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
  mapState.scale=Math.min(wrap.clientWidth/W,wrap.clientHeight/Hh);
  mapState.x=(wrap.clientWidth-W*mapState.scale)/2;mapState.y=(wrap.clientHeight-Hh*mapState.scale)/2;mapApply()}
 function mapResetView(){mapState.hl=null;renderMap();mapFit()}
-function mapZoom(f){let wrap=document.getElementById('mapWrap');let cx=wrap.clientWidth/2,cy=wrap.clientHeight/2;
+function mapZoom(f,cx,cy){let wrap=document.getElementById('mapWrap');if(!wrap||!isFinite(f)||f<=0)return;
+ if(cx==null){cx=wrap.clientWidth/2;cy=wrap.clientHeight/2}
  let ns=Math.min(6,Math.max(.15,mapState.scale*f));let r=ns/mapState.scale;
+ if(r==1)return;
  mapState.x=cx-(cx-mapState.x)*r;mapState.y=cy-(cy-mapState.y)*r;mapState.scale=ns;mapApply()}
-function mapBindPan(){let wrap=document.getElementById('mapWrap');let drag=null,pinch=null;
- wrap.onpointerdown=e=>{if(e.target.closest('.mapfilter,.mapzoom,.mapmark'))return;drag={x:e.clientX,y:e.clientY,mx:mapState.x,my:mapState.y};wrap.setPointerCapture(e.pointerId)};
- wrap.onpointermove=e=>{if(!drag)return;mapState.x=drag.mx+e.clientX-drag.x;mapState.y=drag.my+e.clientY-drag.y;mapApply()};
- wrap.onpointerup=wrap.onpointercancel=()=>drag=null;
- wrap.onwheel=e=>{e.preventDefault();mapZoom(e.deltaY<0?1.15:1/1.15)};
- wrap.ontouchmove=e=>{if(e.touches.length==2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-   if(pinch)mapZoom(d/pinch);pinch=d}};
- wrap.ontouchend=()=>pinch=null;
+function mapBindPan(){let wrap=document.getElementById('mapWrap');if(!wrap||wrap._mapBound)return;wrap._mapBound=true;
+ let pts=new Map(),last=null;
+ let rect=()=>wrap.getBoundingClientRect();
+ let gesture=()=>{let a=[...pts.values()];if(a.length==1)return{x:a[0].x,y:a[0].y,d:0};
+  if(a.length>=2)return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};return null};
+ wrap.onpointerdown=e=>{if(e.target.closest('.mapfilter,.mapzoom,.mapmark'))return;
+  e.preventDefault();try{wrap.setPointerCapture(e.pointerId)}catch(_){}
+  let r=rect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=gesture()};
+ wrap.onpointermove=e=>{if(!pts.has(e.pointerId))return;e.preventDefault();
+  let r=rect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});
+  let cur=gesture();if(!last||!cur){last=cur;return}
+  if(pts.size>=2&&last.d>0&&cur.d>0){
+   // zoom around moving midpoint, then follow midpoint: no center-jump, no pan/zoom fight
+   mapZoom(cur.d/last.d,last.x,last.y);
+   mapState.x+=cur.x-last.x;mapState.y+=cur.y-last.y;mapApply();
+  }else if(pts.size==1){
+   mapState.x+=cur.x-last.x;mapState.y+=cur.y-last.y;mapApply();
+  }
+  last=cur};
+ let end=e=>{pts.delete(e.pointerId);last=gesture()};
+ wrap.onpointerup=end;wrap.onpointercancel=end;
+ wrap.onwheel=e=>{e.preventDefault();let r=rect();
+  let unit=e.deltaMode==1?16:e.deltaMode==2?wrap.clientHeight:1;
+  mapZoom(Math.exp(-e.deltaY*unit*0.0015),e.clientX-r.left,e.clientY-r.top)};
 }
 mapState._fit=true;
 
