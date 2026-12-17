@@ -635,7 +635,7 @@ if(farr&&r[3]&&[170,180,190,191,192,193].includes(r[3])){let fi=r[3]==170?1:(r[3
 if(fb)fx='+'+skFmtFixed(fb*(SKCOEF[r[3]]?SKCOEF[r[3]][qi]:1)*((r[4]!=null?r[4]:r[1])/10000))}
 return `<div class="skrow"><span>${r[0]}</span><b>${skFmtPct(pct)}${fx}</b></div>`}).join('');
 let extra=[];if(x[6])extra.push('元素：'+x[6]);if(x[13]&&!/^[A-Za-z]+:/.test(x[13]))extra.push('被動加成：'+x[13]);
-$('#skCard').innerHTML=`<div class="skhead">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]}（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} - 等級 ${lv}</div></div><div class="skbody">${rows}<p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div><button class="skclose" onclick="closeSkill()">✕</button>`;
+$('#skCard').innerHTML=`<div class="skhead">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]}（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} - 等級 ${lv}</div></div><div class="skbody">${rows}<p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div>`;
 $('#skModal').classList.add('open')}
 function closeSkill(){$('#skModal').classList.remove('open')}
 let SKICON={},skShown=[];
