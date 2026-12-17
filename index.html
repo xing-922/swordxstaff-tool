@@ -786,10 +786,6 @@ function renderMapSheet(){
    if(open){
     let head=`<button class="maploc" onclick="mapGoNation(${ni})"><span>前往${n.name}地圖</span><small>前往 ›</small></button>`;
     let note='';
-    if(mapState.cat=='開圖道具'&&MAPGODDESS[n.id]){
-     let sm=MAPGODDESS[n.id].sum;
-     note=`<div class="maploc"><span class="mapgod">小女神像共 ${MAPGODDESS[n.id].total} 座，全啟用合計：${Object.keys(sm).map(p=>MAPGODPROP[p]+'產量加成 +'+sm[p]+'%').join('、')}</span></div>`;
-    }
     let list='';
     if(mapState.cat=='食材'){
      let cnt={};rowsAll.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
