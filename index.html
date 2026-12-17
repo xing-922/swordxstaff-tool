@@ -506,8 +506,8 @@ function renderCommission(){let D=window.DUNGEON;if(!D)return;let q=($('#commQ')
 let ns=$('#commNationSel');ns.innerHTML='<option value="">全部國度</option>'+D.nations.map(n=>`<option ${commNation==n.name?'selected':''}>${n.name}</option>`).join('');
 let mons=(window.COMMISSION||[]).filter(m=>D.monsters[m.name]&&D.monsters[m.name].d.length&&(!q||m.name.includes(q))&&(!commNation||D.monsters[m.name].n.includes(commNation)));if(commMonster&&!(D.monsters[commMonster]&&D.monsters[commMonster].d.length))commMonster='';
 let ms=$('#commMonsterSel');ms.innerHTML='<option value="">全部怪物</option>'+mons.map(m=>`<option ${commMonster==m.name?'selected':''}>${m.name}</option>`).join('');
-let dgs=D.dungeons.filter(d=>(!commNation||d.nation==commNation)&&(!commMonster||(D.monsters[commMonster]&&D.monsters[commMonster].d.includes(d.tag))));
-$('#commOut').innerHTML='<p><b>副本</b>'+(commMonster?'（含'+commMonster+'）':'')+'</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">'
+let qTags=q?new Set(mons.flatMap(m=>D.monsters[m.name].d)):null;let dgs=D.dungeons.filter(d=>(!commNation||d.nation==commNation)&&(!qTags||qTags.has(d.tag))&&(!commMonster||(D.monsters[commMonster]&&D.monsters[commMonster].d.includes(d.tag))));
+$('#commOut').innerHTML='<p><b>副本</b>'+(commMonster?'（含'+commMonster+'）':'')+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'
 +dgs.map(d=>`<div onclick="showRoute('${d.tag}')" style="cursor:pointer;border-radius:10px;overflow:hidden;background:var(--xh-card)"><img loading="lazy" src="${d.cover}" style="width:100%;display:block" alt=""><div style="background:${commColor(d.short)};color:#111;text-align:center;padding:6px;font-weight:700">${d.tag}</div></div>`).join('')+'</div>'}
 function showRoute(tag){let D=window.DUNGEON,d=D.dungeons.find(x=>x.tag==tag),r=d.routes[0],I=window.DGICON||{};
 let maxR=Math.max(...r.nodes.map(n=>n.r)),maxC=Math.max(...r.nodes.map(n=>n.c));
