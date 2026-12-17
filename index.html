@@ -203,7 +203,11 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .mapsheethead .tabs button{background:none;color:#9aa3b2;padding:6px 2px;border-radius:0;font-size:16px}
 .mapsheethead .tabs button.on{color:#f2f4f7;font-weight:800;border-bottom:3px solid #1a73e8}
 .mapsheetbody{overflow:auto;padding:12px 14px 24px}
-.mapnationcard{border:1px solid;border-radius:14px;padding:16px;margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.mapnationcard{border:1px solid;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.mapnationhead{display:flex;align-items:center;gap:12px;width:100%;background:none;color:inherit;text-align:left;padding:0}
+.mapnationdetail{margin-top:10px;border-top:1px solid #ffffff22;padding-top:8px}
+.mapnationdetail .maploc{border-top:1px solid #ffffff14;padding:8px 2px}
+.mapgod{color:#ffd479;font-size:12.5px}
 .mapnationcard h3{margin:0 0 6px;font-size:22px}
 .mapnationcard p{margin:0;color:#c7cdd6;line-height:1.55}
 .mapgo{margin-left:auto;flex:0 0 auto;background:transparent;border:1.5px solid;border-radius:999px;padding:8px 18px;font-weight:800}
@@ -700,7 +704,7 @@ function renderMap(){
  let data=window.MAPDATA||[];let wrap=document.getElementById('mapWrap');if(!wrap)return;
  if(!data.length){wrap.innerHTML='<p class="note" style="padding:16px">地圖資料載入失敗</p>';return}
  let bar=document.getElementById('mapBar');
- if(bar)bar.innerHTML=`<button class="maptopbar" onclick="mapOpenSheet()">${mapIconImg(mapState.cat,mapState.cat)}<b>${mapState.cat=='開圖道具'?'開圖':mapState.cat}</b><span style="color:#9aa3b2">${data[mapState.nation].name}</span><span class="sel">選擇地圖 ›</span></button><button title="重置視角" onclick="mapResetView()">↺</button>`;
+ if(bar)bar.innerHTML=`<button class="maptopbar" onclick="mapOpenSheet()">${mapIconImg(mapState.cat,mapState.cat)}<b>${mapState.cat=='開圖道具'?'開圖':mapState.cat}</b><span style="color:#9aa3b2">${data[mapState.nation].name}</span><span class="sel">選擇地圖 ›</span></button><button title="重置視角" onclick="mapResetView()" style="white-space:nowrap">↺ 重置視角</button>`;
  let n=mapNation(),b=n.bounds,W=(b[2]-b[0])*4,Hh=(b[3]-b[1])*4;
  let items=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
  let names=[...new Set(items.map(o=>o.it[1]))];
@@ -724,6 +728,10 @@ function mapCloseSheet(){mapState.sheetOpen=false;renderMapSheet()}
 function mapSheetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;mapState.sheetTab='nation';renderMap()}
 function mapSheetTab(t){mapState.sheetTab=t;mapState.openGroup=null;renderMapSheet()}
 function mapGoNation(ni){mapState.nation=ni;mapState.hl=null;mapState.sheetOpen=false;mapState._fit=true;renderMap()}
+const MAPGODPROP={1001:'經驗值',1005:'羅拉',1007:'時之砂',1009:'木材',1011:'石塊',1017:'歷戰精華',1026:'凍乾',1032:'粗煉石'};
+const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,1005],"雕鴞寶庫":[1001,1011],"密林寶庫":[1001,1032],"阻塞密林":[1001,1017],"下沉森林":[1001,1009],"蘑菇林":[1001,1011],"隱藏營地":[1001,1005],"藏匿點":[1001,1032],"晨曦島":[1001,1007]},"total":49,"sum":{"1001":49,"1009":9,"1011":8,"1005":8,"1032":8,"1007":8,"1017":8}},"12":{"r":{"懸崖祕藏":[1001,1032],"險地祕藏":[1001,1017],"深谷祕藏":[1001,1017],"藤蔓角落":[1001,1005],"熔火祕藏":[1001,1007],"藤蔓荒原":[1001,1026],"巨石半島":[1001,1009],"巨石平原":[1001,1011],"火山裂谷":[1001,1005],"荒原隱谷":[1001,1032],"康寧島":[1001,1007],"若雲島":[1001,1017],"夕陽島":[1001,1009],"禿鷲高崖":[1001,1011],"巨蜥孤島":[1001,1005]},"total":68,"sum":{"1001":68,"1009":10,"1011":10,"1005":10,"1032":10,"1007":10,"1017":9,"1026":9}},"13":{"r":{"鑰匙寶庫一":[1001,1026],"鑰匙寶庫二":[1001,1017],"鑰匙寶庫三":[1001,1007],"鑰匙寶庫四":[1001,1011],"鑰匙寶庫五":[1001,1011],"藤蔓樹林":[1001,1032],"巨石懸崖":[1001,1007],"巨石櫻林":[1001,1017],"甜魚島":[1001,1026],"魚人島":[1001,1009],"紅樹島":[1001,1011],"海葵島":[1001,1005],"狸貓島":[1001,1032],"甲蟲島":[1001,1007],"硫磺樹林":[1001,1017],"沼澤幽境":[1001,1026]},"total":74,"sum":{"1001":74,"1017":11,"1026":11,"1009":11,"1011":11,"1005":10,"1032":10,"1007":10}},"14":{"r":{"鐵門閂":[1001,1011],"玉蟾島":[1001,1009],"鎖鑰之地":[1001,1011],"玄黃嶺":[1001,1005],"落鶩洲":[1001,1017],"銅山鐵壁":[1001,1007],"邊陲寶庫":[1001,1026],"冰封寶庫":[1001,1007],"封山石":[1001,1032]},"total":79,"sum":{"1001":79,"1005":12,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11}},"17":{"r":{"救贖寶藏":[1001,1007],"悲悼之海":[1001,1011],"白霧之林":[1001,1009],"消亡寶藏":[1001,1011],"蒼穹神殿":[1001,1005],"無生寶藏":[1001,1026],"祭禮寶庫":[1001,1005],"密鑰星台":[1001,1009],"崩壞盡頭":[1001,1026]},"total":78,"sum":{"1001":78,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11,"1005":11}},"19":{"r":{"愚妄灘涂":[1001,1005],"歡歌灘涂":[1001,1026],"歡趣寶庫":[1001,1007],"祕密工廠":[1001,1011],"奇寶高台":[1001,1005],"嬉笑之所":[1001,1011],"星雲寶庫":[1001,1011],"寶藏工廠":[1001,1026]},"total":81,"sum":{"1001":81,"1007":12,"1017":12,"1026":12,"1009":11,"1011":12,"1005":11,"1032":11}},"21":{"r":{"雪覆寶庫":[1001,1007],"藏炎寶庫":[1001,1017],"凜冬寶庫":[1001,1026],"失序寶庫":[1001,1009],"失卻寶庫":[1001,1026]},"total":81,"sum":{"1001":81,"1005":12,"1032":12,"1007":12,"1017":12,"1026":11,"1009":11,"1011":11}},"23":{"r":{"翡翠祕庫":[1001,1032],"碧風祕庫":[1001,1032],"赤焰祕庫":[1001,1032],"曜金祕庫":[1001,1017],"明晶祕庫":[1001,1009]},"total":80,"sum":{"1001":80,"1009":12,"1011":12,"1005":12,"1032":11,"1007":11,"1017":11,"1026":11}}};
+function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>MAPGODPROP[p]+'產量加成 +1%').join('、')}
+function mapToggleNation(ni){mapState.openNation=mapState.openNation==ni?null:ni;renderMapSheet()}
 function renderMapSheet(){
  let el=document.getElementById('mapSheet');if(!el)return;
  let data=window.MAPDATA||[];
@@ -746,7 +754,23 @@ function renderMapSheet(){
    let col=MAPNATIONCOLOR[ni%MAPNATIONCOLOR.length];
    let gem=(mapState.cat=='食材'&&['龍之國','羽之國','哈帕迪'].includes(n.name))?'<br>（全圖隨機刷新寶石）':'';
    let label=mapState.cat=='食材'?'食材':mapState.cat=='開圖道具'?'開圖道具':mapState.cat;
-   return `<div class="mapnationcard" style="border-color:${col}66;background:${col}1f"><div><h3 style="color:${col}">${n.name}</h3><p>${names.length?label+'：'+names.join('、')+gem:'此國無'+label}</p></div><button class="mapgo" style="color:${col};border-color:${col}" onclick="mapGoNation(${ni})">前往 ›</button></div>`}).join('');
+   let open=mapState.openNation==ni;
+   let detail='';
+   if(open){
+    let rows=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
+    if(mapState.cat=='食材'){
+     let cnt={};rows.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
+     detail=Object.keys(cnt).map(nm=>`<div class="maploc"><span>${nm}</span><small>${cnt[nm]} 個採集點</small></div>`).join('');
+    }else{
+     detail=rows.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
+    }
+    if(mapState.cat=='開圖道具'&&MAPGODDESS[n.id]){
+     let sm=MAPGODDESS[n.id].sum;
+     detail=`<p class="note" style="margin:2px 0 6px">小女神像共 ${MAPGODDESS[n.id].total} 座，全啟用合計：${Object.keys(sm).map(p=>MAPGODPROP[p]+'產量加成 +'+sm[p]+'%').join('、')}。點下方道具跳到地圖位置。</p>`+detail;
+    }
+    detail=`<div class="mapnationdetail">${detail||'<p class="note">無資料</p>'}</div>`;
+   }
+   return `<div class="mapnationcard" style="border-color:${col}66;background:${col}1f"><div style="display:flex;align-items:center;gap:12px"><button class="mapnationhead" onclick="mapToggleNation(${ni})"><div><h3 style="color:${col}">${n.name} <small style="font-size:14px">${open?'⌄':'›'}</small></h3><p>${names.length?label+'：'+names.join('、')+gem:'此國無'+label}</p></div></button><button class="mapgo" style="color:${col};border-color:${col}" onclick="mapGoNation(${ni})">前往 ›</button></div>${detail}</div>`}).join('');
   if(mapState.cat=='食材')body+=`<div class="card" style="margin-top:4px"><h2>食材生成／採集規則</h2>
 <p>食材採集點位置固定，不是採完等固定幾小時再生。拆包週期表是<b>每日採集次數上限</b>，每日 08:00 重置；上限依品質分組計算，同組所有國度、所有食材共用次數，不是每種食材各算。</p>
 <p><b>地點規律</b></p>
