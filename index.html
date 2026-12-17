@@ -512,7 +512,7 @@ $('#commOut').innerHTML='<p><b>副本</b>'+(commMonster?'（含'+commMonster+'�
 function showRoute(tag){let D=window.DUNGEON,d=D.dungeons.find(x=>x.tag==tag),r=d.routes[0],I=window.DGICON||{};
 let maxR=Math.max(...r.nodes.map(n=>n.r)),maxC=Math.max(...r.nodes.map(n=>n.c));
 let W=560,H=Math.max(520,(maxR+1)*86),x0=92,x1=W-56,yTop=54,yBot=H-54;
-let px=c=>maxC?x0+(x1-x0)*c/maxC:(x0+x1)/2, py=row=>yBot-(yBot-yTop)*row/maxR;
+let px=c=>x0+(x1-x0)*c/4, py=row=>yBot-(yBot-yTop)*row/maxR;
 let byId={};r.nodes.forEach(n=>byId[n.id]=n);
 let lines=r.nodes.flatMap(n=>(n.next||[]).filter(id=>byId[id]).map(id=>`<line x1="${px(n.c)}" y1="${py(n.r)}" x2="${px(byId[id].c)}" y2="${py(byId[id].r)}" stroke="#5a6270" stroke-width="7"/>`)).join('');
 let grades=[['S','#EE995A'],['A','#C981EF'],['B','#79A9E4'],['C','#73C49F'],['D','#DAD7D7']];
