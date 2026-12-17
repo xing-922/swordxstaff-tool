@@ -736,6 +736,19 @@ const MAPGODPROP={1001:'經驗值',1005:'羅拉',1007:'時之砂',1009:'木材',
 const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,1005],"雕鴞寶庫":[1001,1011],"密林寶庫":[1001,1032],"阻塞密林":[1001,1017],"下沉森林":[1001,1009],"蘑菇林":[1001,1011],"隱藏營地":[1001,1005],"藏匿點":[1001,1032],"晨曦島":[1001,1007]},"total":49,"sum":{"1001":49,"1009":9,"1011":8,"1005":8,"1032":8,"1007":8,"1017":8}},"12":{"r":{"懸崖祕藏":[1001,1032],"險地祕藏":[1001,1017],"深谷祕藏":[1001,1017],"藤蔓角落":[1001,1005],"熔火祕藏":[1001,1007],"藤蔓荒原":[1001,1026],"巨石半島":[1001,1009],"巨石平原":[1001,1011],"火山裂谷":[1001,1005],"荒原隱谷":[1001,1032],"康寧島":[1001,1007],"若雲島":[1001,1017],"夕陽島":[1001,1009],"禿鷲高崖":[1001,1011],"巨蜥孤島":[1001,1005]},"total":68,"sum":{"1001":68,"1009":10,"1011":10,"1005":10,"1032":10,"1007":10,"1017":9,"1026":9}},"13":{"r":{"鑰匙寶庫一":[1001,1026],"鑰匙寶庫二":[1001,1017],"鑰匙寶庫三":[1001,1007],"鑰匙寶庫四":[1001,1011],"鑰匙寶庫五":[1001,1011],"藤蔓樹林":[1001,1032],"巨石懸崖":[1001,1007],"巨石櫻林":[1001,1017],"甜魚島":[1001,1026],"魚人島":[1001,1009],"紅樹島":[1001,1011],"海葵島":[1001,1005],"狸貓島":[1001,1032],"甲蟲島":[1001,1007],"硫磺樹林":[1001,1017],"沼澤幽境":[1001,1026]},"total":74,"sum":{"1001":74,"1017":11,"1026":11,"1009":11,"1011":11,"1005":10,"1032":10,"1007":10}},"14":{"r":{"鐵門閂":[1001,1011],"玉蟾島":[1001,1009],"鎖鑰之地":[1001,1011],"玄黃嶺":[1001,1005],"落鶩洲":[1001,1017],"銅山鐵壁":[1001,1007],"邊陲寶庫":[1001,1026],"冰封寶庫":[1001,1007],"封山石":[1001,1032]},"total":79,"sum":{"1001":79,"1005":12,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11}},"17":{"r":{"救贖寶藏":[1001,1007],"悲悼之海":[1001,1011],"白霧之林":[1001,1009],"消亡寶藏":[1001,1011],"蒼穹神殿":[1001,1005],"無生寶藏":[1001,1026],"祭禮寶庫":[1001,1005],"密鑰星台":[1001,1009],"崩壞盡頭":[1001,1026]},"total":78,"sum":{"1001":78,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11,"1005":11}},"19":{"r":{"愚妄灘涂":[1001,1005],"歡歌灘涂":[1001,1026],"歡趣寶庫":[1001,1007],"祕密工廠":[1001,1011],"奇寶高台":[1001,1005],"嬉笑之所":[1001,1011],"星雲寶庫":[1001,1011],"寶藏工廠":[1001,1026]},"total":81,"sum":{"1001":81,"1007":12,"1017":12,"1026":12,"1009":11,"1011":12,"1005":11,"1032":11}},"21":{"r":{"雪覆寶庫":[1001,1007],"藏炎寶庫":[1001,1017],"凜冬寶庫":[1001,1026],"失序寶庫":[1001,1009],"失卻寶庫":[1001,1026]},"total":81,"sum":{"1001":81,"1005":12,"1032":12,"1007":12,"1017":12,"1026":11,"1009":11,"1011":11}},"23":{"r":{"翡翠祕庫":[1001,1032],"碧風祕庫":[1001,1032],"赤焰祕庫":[1001,1032],"曜金祕庫":[1001,1017],"明晶祕庫":[1001,1009]},"total":80,"sum":{"1001":80,"1009":12,"1011":12,"1005":12,"1032":11,"1007":11,"1017":11,"1026":11}}};
 function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>MAPGODPROP[p]+'產量加成 +1%').join('、')}
 function mapToggleNation(ni){mapState.openNation=mapState.openNation==ni?null:ni;renderMapSheet()}
+const MAPSTATUE={
+'魔女雕像':'挑戰後隨機獎勵（獎勵規則1830–1834、1838、1839，物品明細查不到）',
+'朧月真君雕像':'祝福：生命上限，依等級成長（Lv100 +8210）',
+'睿智法師雕像':'祝福：攻擊，依等級成長（Lv100 +1640）',
+'無名勇者雕像':'祝福：對怪物傷害加成 +1%、受到怪物傷害減免 +1%',
+'岩拳鬥者雕像':'祝福：爆擊率 +0.8%、抗爆率 +0.8%',
+'鐵甲騎士雕像':'祝福：防禦，依等級成長（Lv100 +1640）',
+'飛鳶武者雕像':'祝福：速度，依等級成長（Lv100 +1310）',
+'霜雪神女雕像':'祝福：伊格尼斯神力（數值查不到）',
+'冰魄英豪雕像':'祝福：伊格尼斯神力（數值查不到）',
+'灼燼神女雕像':'祝福：伊格尼斯神力（數值查不到）',
+'火羽英豪雕像':'祝福：伊格尼斯神力（數值查不到）'};
+function mapStatueText(nm){return MAPSTATUE[nm]||'加成查不到'}
 function renderMapSheet(){
  let el=document.getElementById('mapSheet');if(!el)return;
  let data=window.MAPDATA||[];
@@ -748,10 +761,13 @@ function renderMapSheet(){
  if(mapState.cat!='食材'&&mapState.sheetTab=='item'){
   let groups={};
   data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name})}));
-  body=Object.keys(groups).sort().map(g=>{
+  let gkeys=Object.keys(groups);
+  if(mapState.cat=='雕像')gkeys.sort((a,b)=>(a=='魔女雕像'?-1:b=='魔女雕像'?1:Math.min(...groups[a].map(o=>o.ni))-Math.min(...groups[b].map(o=>o.ni))||a.localeCompare(b)));
+  else gkeys.sort();
+  body=gkeys.map(g=>{
    let open=mapState.openGroup==g;
    let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
-   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small></button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
+   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small>${mapState.cat=='雕像'?`<br><span class="mapgod">${mapStatueText(g)}</span>`:''}</button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
  }else{
   body=data.map((n,ni)=>{
    let names=[...new Set(n.items.filter(it=>it[0]==mapState.cat).map(it=>it[1]))];
@@ -766,7 +782,7 @@ function renderMapSheet(){
      let cnt={};rows.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
      detail=Object.keys(cnt).map(nm=>`<div class="maploc"><span>${nm}</span><small>${cnt[nm]} 個採集點</small></div>`).join('');
     }else{
-     detail=rows.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
+     detail=rows.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">${mapStatueText(o.it[1])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
     }
     if(mapState.cat=='開圖道具'&&MAPGODDESS[n.id]){
      let sm=MAPGODDESS[n.id].sum;
