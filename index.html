@@ -728,7 +728,7 @@ function renderMap(){
  <img src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${village}${labels}${marks}</div>
  <div class="mapzoom"><button onclick="mapZoom(1.3)">+</button><button onclick="mapZoom(1/1.3)">−</button></div>`;
  let fe=document.getElementById('mapFilter');
- if(fe)fe.innerHTML=`<div class="mapfilter ${mapState.filterOpen?'':'closed'}"><div class="mapfilterhead"><b>篩選</b><button title="${mapState.filterOpen?'收合':'展開'}" onclick="mapToggleFilter()">${mapState.filterOpen?'收合 ‹':'展開 ›'}</button></div><div class="mapfilterbody">${names.map(nm=>`<label><span>${mapIconImg(mapState.cat,nm)}${nm}</span><button class="eye ${mapState.hidden[mapState.cat+'|'+nm]?'off':''}" title="顯示／隱藏" onclick="mapToggleEye('${nm.replace(/'/g,"\\'")}')">&#128065;</button></label>`).join('')||'<span>此國無此類</span>'}</div></div>`;
+ if(fe)fe.innerHTML=`<div class="mapfilter"><div class="mapfilterhead"><b>篩選</b></div><div class="mapfilterbody">${names.map(nm=>`<label><span>${mapIconImg(mapState.cat,nm)}${nm}</span><button class="eye ${mapState.hidden[mapState.cat+'|'+nm]?'off':''}" title="顯示／隱藏" onclick="mapToggleEye('${nm.replace(/'/g,"\\'")}')">&#128065;</button></label>`).join('')||'<span>此國無此類</span>'}</div></div>`;
  mapBindPan();mapApply();if(mapState._fit){mapFit();mapState._fit=false}
  renderMapList();
 }
