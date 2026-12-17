@@ -80,6 +80,12 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e5e9ef;
 @media(max-width:760px){.abgrid{grid-auto-rows:64px}.abnode{width:46px;height:46px}.abnode.big{width:52px;height:52px}.abnode svg{width:27px;height:27px}}
 .abbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.abbar button.on{background:#e11}
 .abwool{display:flex;gap:16px;flex-wrap:wrap;background:#222;border-radius:8px;padding:8px 12px}
+
+.mapfilterbody{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px!important;margin-top:8px}
+.mapfilter label{display:flex!important;align-items:center;gap:6px;min-width:0!important;margin:0!important;background:#1d2027;border:1px solid #2a2e36;border-radius:999px;padding:5px 6px 5px 10px}
+.mapfilter label>span{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapfilter label .mapico{display:inline-block!important;flex:0 0 auto;margin:0!important}
+.mapfilter .eye{margin-left:auto;flex:0 0 auto;padding:2px 6px!important}
 </style><style>:root{color-scheme:light}body{background:#f6f7f9!important;color:#1c2430!important}header{background:#16283f!important;color:#fff!important}nav{background:#fff!important}nav a{color:#334155!important;white-space:nowrap}nav a.on{background:#e8f0fe!important;color:#1450b4!important}main{background:transparent;color:#1c2430}.card,.tlcard{background:#fff!important;color:#1c2430!important;border-color:#dde3ea!important}.tlcard.today{background:#fff7ed!important}.tltitle{color:#111!important}.tldesc{color:#334155!important}.tltype.badge{display:inline-flex!important;width:auto!important;max-width:max-content}.tldate.badge{width:auto!important}h1,h2{color:#1c2430!important}.note{color:#5b6b7f!important}input,select{background:#fff!important;color:#1c2430!important}table{color:#1c2430!important}</style><style>
 html{color-scheme:light!important}
 :root{--color-surface-raised:#fff!important;--color-surface-raised-low:#fff!important;--color-surface:#fff!important;--color-surface-inset:#f6f7f9!important;--color-text-body:#1c2430!important;--color-text-strong:#111!important;--color-text-muted:#5b6b7f!important;--surface-color:#fff!important}
@@ -737,18 +743,18 @@ const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,100
 function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>MAPGODPROP[p]+'產量加成 +1%').join('、')}
 function mapToggleNation(ni){mapState.openNation=mapState.openNation==ni?null:ni;renderMapSheet()}
 const MAPSTATUE={
-'魔女雕像':'挑戰後隨機獎勵（獎勵規則1830–1834、1838、1839，物品明細查不到）',
-'朧月真君雕像':'祝福：生命上限，依等級成長（Lv100 +8210）',
-'睿智法師雕像':'祝福：攻擊，依等級成長（Lv100 +1640）',
-'無名勇者雕像':'祝福：對怪物傷害加成 +1%、受到怪物傷害減免 +1%',
-'岩拳鬥者雕像':'祝福：爆擊率 +0.8%、抗爆率 +0.8%',
-'鐵甲騎士雕像':'祝福：防禦，依等級成長（Lv100 +1640）',
-'飛鳶武者雕像':'祝福：速度，依等級成長（Lv100 +1310）',
-'霜雪神女雕像':'祝福：伊格尼斯神力（數值查不到）',
-'冰魄英豪雕像':'祝福：伊格尼斯神力（數值查不到）',
-'灼燼神女雕像':'祝福：伊格尼斯神力（數值查不到）',
-'火羽英豪雕像':'祝福：伊格尼斯神力（數值查不到）'};
-function mapStatueText(nm){return MAPSTATUE[nm]||'加成查不到'}
+'魔女雕像':'每日1次（全部雕像共用）：2% 星之願×10、20% 星之願×1、16% 防禦-50%、16% 速度-50%、16% 生命上限-50%、16% 攻防血速全-50%、14% 生命上限-10%＋雷擊追蹤',
+'朧月真君雕像':'每日1次（全部雕像共用）隨機祝福：5% 攻擊+40%、25% 攻擊+20%、70% 攻擊+10%（整場戰鬥）',
+'睿智法師雕像':'每日1次（全部雕像共用）隨機祝福：5% 狀態傷害+40%、25% 狀態傷害+20%、70% 狀態傷害+10%（整場戰鬥）',
+'無名勇者雕像':'每日1次（全部雕像共用）隨機祝福：5% 暴擊率+40%、25% 暴擊率+20%、70% 暴擊率+10%（整場戰鬥）',
+'岩拳鬥者雕像':'每日1次（全部雕像共用）隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
+'鐵甲騎士雕像':'每日1次（全部雕像共用）隨機祝福：5% 速度+40%、25% 速度+20%、70% 速度+10%（整場戰鬥）',
+'飛鳶武者雕像':'每日1次（全部雕像共用）隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
+'霜雪神女雕像':'每日1次（全部雕像共用）隨機祝福：5% 狀態傷害+40%、25% 狀態傷害+20%、70% 狀態傷害+10%（整場戰鬥）',
+'冰魄英豪雕像':'每日1次（全部雕像共用）隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
+'灼燼神女雕像':'每日1次（全部雕像共用）隨機祝福：5% 暴擊率+40%、25% 暴擊率+20%、70% 暴擊率+10%（整場戰鬥）',
+'火羽英豪雕像':'每日1次（全部雕像共用）隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）'};
+function mapStatueText(nm){return MAPSTATUE[nm]||''}
 function renderMapSheet(){
  let el=document.getElementById('mapSheet');if(!el)return;
  let data=window.MAPDATA||[];
@@ -760,37 +766,41 @@ function renderMapSheet(){
  let body='';
  if(mapState.cat!='食材'&&mapState.sheetTab=='item'){
   let groups={};
-  data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name})}));
+  data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name,nid:n.id})}));
   let gkeys=Object.keys(groups);
   if(mapState.cat=='雕像')gkeys.sort((a,b)=>(a=='魔女雕像'?-1:b=='魔女雕像'?1:Math.min(...groups[a].map(o=>o.ni))-Math.min(...groups[b].map(o=>o.ni))||a.localeCompare(b)));
   else gkeys.sort();
   body=gkeys.map(g=>{
    let open=mapState.openGroup==g;
-   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
-   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small>${mapState.cat=='雕像'?`<br><span class="mapgod">${mapStatueText(g)}</span>`:''}</button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
+   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(o.nid,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(g)}</span>`:''}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
+   return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small>${mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(g)}</span>`:''}</button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
  }else{
   body=data.map((n,ni)=>{
-   let names=[...new Set(n.items.filter(it=>it[0]==mapState.cat).map(it=>it[1]))];
+   let rowsAll=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
+   let names=[...new Set(rowsAll.map(o=>o.it[1]))];
    let col=MAPNATIONCOLOR[ni%MAPNATIONCOLOR.length];
-   let gem=(mapState.cat=='食材'&&['龍之國','羽之國','哈帕迪'].includes(n.name))?'<br>（全圖隨機刷新寶石）':'';
+   let gem=(mapState.cat=='食材'&&['龍之國','羽之國','哈帕迪'].includes(n.name))?'（全圖隨機刷新寶石）':'';
    let label=mapState.cat=='食材'?'食材':mapState.cat=='開圖道具'?'開圖道具':mapState.cat;
    let open=mapState.openNation==ni;
-   let detail='';
+   let rows='';
    if(open){
-    let rows=n.items.map((it,i)=>({it,i})).filter(o=>o.it[0]==mapState.cat);
-    if(mapState.cat=='食材'){
-     let cnt={};rows.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
-     detail=Object.keys(cnt).map(nm=>`<div class="maploc"><span>${nm}</span><small>${cnt[nm]} 個採集點</small></div>`).join('');
-    }else{
-     detail=rows.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">${mapStatueText(o.it[1])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
-    }
+    let head=`<button class="maploc" onclick="mapGoNation(${ni})"><span>前往${n.name}地圖</span><small>前往 ›</small></button>`;
+    let note='';
     if(mapState.cat=='開圖道具'&&MAPGODDESS[n.id]){
      let sm=MAPGODDESS[n.id].sum;
-     detail=`<p class="note" style="margin:2px 0 6px">小女神像共 ${MAPGODDESS[n.id].total} 座，全啟用合計：${Object.keys(sm).map(p=>MAPGODPROP[p]+'產量加成 +'+sm[p]+'%').join('、')}。點下方道具跳到地圖位置。</p>`+detail;
+     note=`<div class="maploc"><span class="mapgod">小女神像共 ${MAPGODDESS[n.id].total} 座，全啟用合計：${Object.keys(sm).map(p=>MAPGODPROP[p]+'產量加成 +'+sm[p]+'%').join('、')}</span></div>`;
     }
-    detail=`<div class="mapnationdetail">${detail||'<p class="note">無資料</p>'}</div>`;
+    let list='';
+    if(mapState.cat=='食材'){
+     let cnt={};rowsAll.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
+     list=Object.keys(cnt).map(nm=>`<div class="maploc"><span>${mapIconImg('食材',nm)}${nm}</span><small>${cnt[nm]} 個採集點</small></div>`).join('');
+    }else{
+     list=rowsAll.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(o.it[1])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
+    }
+    rows=head+note+(list||'<div class="maploc"><span>無資料</span></div>');
    }
-   return `<div class="mapnationcard" style="border-color:${col}66;background:${col}1f"><div style="display:flex;align-items:center;gap:12px"><button class="mapnationhead" onclick="mapToggleNation(${ni})"><div><h3 style="color:${col}">${n.name} <small style="font-size:14px">${open?'⌄':'›'}</small></h3><p>${names.length?label+'：'+names.join('、')+gem:'此國無'+label}</p></div></button><button class="mapgo" style="color:${col};border-color:${col}" onclick="mapGoNation(${ni})">前往 ›</button></div>${detail}</div>`}).join('');
+   if(mapState.cat=='食材')return `<div class="mapgroup" style="border-left:3px solid ${col}"><button onclick="mapGoNation(${ni})"><span style="color:${col}">${n.name}</span>　<small>前往 ›</small></button></div>`;
+   return `<div class="mapgroup" style="border-left:3px solid ${col}"><button onclick="mapToggleNation(${ni})"><span style="color:${col}">${n.name}</span>　<small>${rowsAll.length}個 ${open?'⌄':'›'}</small><br><span class="mapgod" style="color:#9aa3b2">${names.length?label+'：'+names.join('、')+gem:'此國無'+label}</span></button>${rows}</div>`}).join('');
   if(mapState.cat=='食材')body+=`<div class="card" style="margin-top:4px"><h2>食材生成／採集規則</h2>
 <p>食材採集點位置固定，不是採完等固定幾小時再生。拆包週期表是<b>每日採集次數上限</b>，每日 08:00 重置；上限依品質分組計算，同組所有國度、所有食材共用次數，不是每種食材各算。</p>
 <p><b>地點規律</b></p>
