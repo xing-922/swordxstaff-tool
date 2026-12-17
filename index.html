@@ -197,10 +197,9 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .petskillkind.entity{background:#b45309}
 .petskillname{font-size:17px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 .petskillphase{color:#9aa4b2;font-size:13px;margin-top:3px}
-.petskillcard{width:min(460px,94vw);background:#1b1e24;color:#e8eaed;border-radius:14px;overflow:hidden;position:relative;max-height:90vh;overflow-y:auto;overscroll-behavior:contain}
-.petskillcard .skbody{color:#e8eaed}
-.petskillcard .skdesc{color:#e8eaed;line-height:1.65}
-.petskillcard .note{color:#aeb8c4;line-height:1.65}
+.petskillcard{width:min(460px,94vw);background:#fff;color:#222;border-radius:14px;overflow:hidden;position:relative;max-height:90vh;overflow-y:auto;overscroll-behavior:contain}
+.petskillcard .skbody{color:#222}.petskillcard .skdesc{color:#333;line-height:1.65}.petskillcard .note{color:#666;line-height:1.65}
+.petqbar{display:flex;gap:6px;padding:0 14px 14px}.petqbar button{flex:1;border:2px solid transparent;border-radius:8px;padding:7px 0;color:#fff;font-weight:800;cursor:pointer;font:inherit}.petqbar button.on{border-color:#222;box-shadow:0 0 0 2px #fff inset}
 #petModal{align-items:center}
 #petSkillModal{align-items:center;z-index:60}
 
@@ -509,9 +508,21 @@ let el=petModal('petModal');
 el.innerHTML=`<div class="petcard"><div class="pethead">${petSrc?`<img class="petbig" src="${petSrc}" alt="">`:''}<div class="petname">${name}</div><div class="pettags">${tags.map(t=>`<span>${t}</span>`).join('')}</div></div><div class="petskillgrid">${tiles}</div></div>`;
 if(!el.classList.contains('open')){el.classList.add('open');if(typeof paLock=='function')paLock(1)}};
 if(window.PETDEX_ICONS)render();else loadJS('petdex-icons.js?v=202612180145').then(()=>{applyPetIcons();render()}).catch(render)}
-function openPetSkill(k,i){let p=(window._petSkills||{})[k];if(!p||!p.skills[i])return;let sk=p.skills[i];
+const PETQ=['藍','紫','橙','金','紅','彩'];
+const PETQBG=['linear-gradient(135deg,#3b82f6,#1d4ed8)','linear-gradient(135deg,#a855f7,#7e22ce)','linear-gradient(135deg,#f59e0b,#f97316)','linear-gradient(135deg,#eab308,#ca8a04)','linear-gradient(135deg,#ef4444,#b91c1c)','linear-gradient(135deg,#f43f5e,#a855f7,#3b82f6,#22c55e)'];
+function openPetSkill(k,i,q){let p=(window._petSkills||{})[k];if(!p||!p.skills[i])return;let sk=p.skills[i];
+if(q==null)q=p.tags.includes('奇蹟')?4:(p.tags.includes('史詩')?1:2);
+let tmp=document.createElement('div');tmp.innerHTML=sk.html;
+let rows='';let note=tmp.querySelector('.note');
+if(note){note.innerHTML.split(/<br\s*\/?>/i).forEach(line=>{line=line.trim();if(!line)return;
+let m=line.match(/^([^：:]+)[：:]\s*(.+)$/);
+if(m&&m[2].includes('藍')){let vals={};m[2].split('／').forEach(v=>{let vm=v.trim().match(/^([藍紫橙金紅彩])(.+)$/);if(vm)vals[vm[1]]=vm[2]});let val=vals[PETQ[q]];if(val)rows+=`<div class="skrow"><span>${m[1]}</span><b>${val}</b></div>`}
+else if(m)rows+=`<div class="skrow"><span>${m[1]=='冷卻'?'冷卻時間':m[1]}</span><b>${m[2].replace(/回合$/,'')}</b></div>`;
+else rows+=`<div class="skrow"><span>${line}</span></div>`});
+note.remove()}
+let desc=tmp.innerHTML.replace(/<br\s*\/?>\s*$/i,'').trim();
 let el=petModal('petSkillModal');
-el.innerHTML=`<div class="petskillcard"><div class="skhead">${sk.icon?`<img class="skbig" src="${sk.icon}" alt="" style="object-fit:contain;background:#0003">`:''}<div class="sktags"><span>${sk.kind}技能</span>${sk.phase?`<span>${sk.phase}</span>`:''}</div><div class="skname">${sk.name}</div><div class="sksub">${p.name}${p.tags.length?' - '+p.tags.join(' - '):''}</div></div><div class="skbody"><p class="skdesc">${sk.html}</p></div></div>`;
+el.innerHTML=`<div class="petskillcard"><div class="skhead" style="background:${PETQBG[q]}">${sk.icon?`<img class="skbig" src="${sk.icon}" alt="" style="object-fit:contain;background:#0003">`:''}<div class="sktags"><span>${sk.kind}技能</span><span>品質：${PETQ[q]}</span>${sk.phase?`<span>${sk.phase}</span>`:''}</div><div class="skname">${sk.name}</div><div class="sksub">${p.name}${p.tags.length?' - '+p.tags.join(' - '):''}</div></div><div class="skbody">${rows}${desc?`<p class="skdesc">${desc}</p>`:''}</div><div class="petqbar">${PETQ.map((x,qi)=>`<button type="button" class="${qi==q?'on':''}" style="background:${PETQBG[qi]}" onclick="openPetSkill(${k},${i},${qi})">${x}</button>`).join('')}</div></div>`;
 if(!el.classList.contains('open')){el.classList.add('open');if(typeof paLock=='function')paLock(1)}}
 // pet
 H+=`<section id="pet"><h1>幻獸升級</h1><div class="card"><label>賽季 <select class="select" id="petSeason">${[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}"${i==1?' selected':''}>S${i}（上限${100+(i-1)*30}級）</option>`).join('')}</select></label><h2>升級消耗</h2>
@@ -789,7 +800,7 @@ if((r[2]==231||r[2]==232)&&fr&&(fr[2]==235||fr[2]==236)){let curve=SKFIXED235[ti
 if(fb)fx='+'+skFmtFixed(fb*(fr[1]/10000)*SKFIXED235COEF[qi])}
 return `<div class="skrow"><span>${r[0]}</span><b>${skFmtPct(pct)}${fx}</b></div>`}).join('');
 let extra=[];if(x[6])extra.push('元素：'+x[6]);if(x[13]&&!/^[A-Za-z]+:/.test(x[13]))extra.push('被動加成：'+x[13]);
-$('#skCard').innerHTML=`<div class="skhead">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]}（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} - 等級 ${lv}</div></div><div class="skbody">${rows}<p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div>`;
+$('#skCard').innerHTML=`<div class="skhead" style="background:${['linear-gradient(135deg,#3b82f6,#1d4ed8)','linear-gradient(135deg,#a855f7,#7e22ce)','linear-gradient(135deg,#f59e0b,#f97316)','linear-gradient(135deg,#ef4444,#b91c1c)','linear-gradient(135deg,#eab308,#ca8a04)','linear-gradient(135deg,#f43f5e,#a855f7,#3b82f6,#22c55e)'][qi]}">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]}（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} - 等級 ${lv}</div></div><div class="skbody">${rows}<p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div>`;
 $('#skModal').classList.add('open')}
 function closeSkill(){$('#skModal').classList.remove('open')}
 let SKICON={},skShown=[];
