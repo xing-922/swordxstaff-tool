@@ -503,7 +503,7 @@ document.getElementById('tlOpenLabel').textContent=open.getFullYear()+'年'+(ope
 let eff=NODES.map(n=>n[0]+offs[n[1]]);let best=Math.max(...eff.filter(e=>e<=dc),eff[0]);let target=eff.indexOf(best);
 let lastDay=null;let rows=NODES.map((n,idx)=>{let day=n[0];let d=new Date(open);d.setDate(d.getDate()+day-1+offs[n[1]]);
 let cls=n[3]=='活動'||n[3]=='聯動'?' act':(n[3]=='賽季'?' season':'');
-let dayHtml=day==lastDay?'<div class="tlday"></div>':`<div class="tlday">${day}</div>`;lastDay=day;
+let effDay=day+offs[n[1]];let dayHtml=effDay==lastDay?'<div class="tlday"></div>':`<div class="tlday">${effDay}</div>`;lastDay=effDay;
 let dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
 let parts=n[4].split(/[；｜]/).map(x=>x.trim()).filter(Boolean);let desc=parts.map(x=>{if(x.includes('戰力'))return `<div class="tlpower">${x.replace(/(普通|困難|惡夢|煉獄|深淵)([0-9.]+萬)/g,'$1 <b>$2</b>')}</div>`;return `<div>${x}</div>`}).join('');
 let isToday=d.getTime()==today.getTime();let isFuture=d.getTime()>today.getTime();
