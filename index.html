@@ -1046,4 +1046,109 @@ else if(id=='gems'&&typeof calcGems=='function')calcGems();
 }catch(err){}});
 document.addEventListener('change',e=>{e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 </script>
+
+<script>
+(function(){
+  // 左欄（手機）：點右邊遮罩收回
+  var nav=document.getElementById('nav');
+  var scrim=document.createElement('div');
+  scrim.id='xhNavScrim';
+  scrim.setAttribute('aria-hidden','true');
+  scrim.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:40;-webkit-tap-highlight-color:transparent';
+  document.body.appendChild(scrim);
+  function syncScrim(){
+    var mobile=window.matchMedia('(max-width:760px)').matches;
+    scrim.style.display=(mobile&&nav&&nav.classList.contains('open'))?'block':'none';
+  }
+  scrim.addEventListener('click',function(){
+    if(nav)nav.classList.remove('open');
+    syncScrim();
+  });
+  if(nav)new MutationObserver(syncScrim).observe(nav,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',syncScrim);
+  syncScrim();
+
+  // 彈窗：手機返回鍵只關最上層，巢狀逐層關
+  var stack=[];           // {el,token,closed}
+  var closedTokens={};
+  var suppressPop=0;
+  var seq=0;
+  function isVisible(el){
+    if(el.id==='mapSheet')return !!el.querySelector('.mapsheetbg');
+    return el.classList.contains('open')||el.style.display==='flex';
+  }
+  function closeEl(el){
+    try{
+      if(el.id==='mapSheet'&&typeof mapCloseSheet==='function'){mapCloseSheet();return}
+      if(el.id==='tlModal'&&typeof closeTlModal==='function'){closeTlModal();return}
+      if(el.id==='skModal'&&typeof closeSkill==='function'){closeSkill();return}
+      if(/^pa(Table)?Modal/.test(el.id)&&typeof closePa==='function'){closePa(el);return}
+      if(typeof closePetModal==='function'&&(el.id.indexOf('pet')===0)){closePetModal(el);return}
+    }catch(e){}
+    el.classList.remove('open');
+    if(el.style.display==='flex')el.style.display='none';
+  }
+  function onOpen(el){
+    for(var i=0;i<stack.length;i++)if(stack[i].el===el&&!stack[i].closed)return;
+    var token='m'+(++seq)+'-'+Date.now();
+    stack.push({el:el,token:token,closed:false});
+    try{history.pushState({__xhModal:token},'',location.href)}catch(e){}
+  }
+  function onClose(el){
+    for(var i=stack.length-1;i>=0;i--){
+      var entry=stack[i];
+      if(entry.el!==el||entry.closed)continue;
+      entry.closed=true;
+      closedTokens[entry.token]=1;
+      var isTop=(i===stack.length-1);
+      if(entry.fromPop){
+        stack.splice(i,1);
+      }else if(isTop){
+        stack.splice(i,1);
+        // 手動關閉：把開彈窗時加的歷史一併退掉，之後返回不會多按一次
+        suppressPop++;
+        try{history.back()}catch(e){suppressPop--}
+      }
+      // 非最上層先留著，等返回逐筆消耗
+      return;
+    }
+  }
+  function scan(el){
+    if(!el||!el.classList)return;
+    if(el.id!=='mapSheet'&&!el.classList.contains('modal'))return;
+    if(isVisible(el))onOpen(el);else onClose(el);
+  }
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      scan(m.target);
+      var ms=document.getElementById('mapSheet');
+      if(ms&&(m.target===ms||ms.contains(m.target)))scan(ms);
+    });
+  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+  document.querySelectorAll('.modal').forEach(scan);
+  var _ms=document.getElementById('mapSheet');if(_ms)scan(_ms);
+
+  window.addEventListener('popstate',function(e){
+    if(suppressPop>0){suppressPop--;return}
+    var stateToken=e.state&&e.state.__xhModal;
+    if(stateToken&&closedTokens[stateToken]){
+      // 前進到已關閉彈窗的歷史：退回去，不重開也不誤關下層
+      suppressPop++;
+      try{history.back()}catch(err){suppressPop--}
+      return;
+    }
+    if(!stack.length)return; // 沒有彈窗，正常返回／換頁
+    var entry=stack[stack.length-1];
+    if(entry.closed||!isVisible(entry.el)){
+      // 這筆是已手動關閉留下的，消耗掉繼續往前一筆
+      stack.pop();
+      setTimeout(function(){try{history.back()}catch(err){}},0);
+      return;
+    }
+    entry.fromPop=true;
+    closeEl(entry.el);
+    if(!isVisible(entry.el))onClose(entry.el);
+  });
+})();
+</script>
 </body></html>
