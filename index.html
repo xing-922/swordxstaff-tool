@@ -769,8 +769,11 @@ function renderMapSheet(){
   let groups={};
   data.forEach((n,ni)=>n.items.forEach((it,i)=>{if(it[0]!=mapState.cat)return;(groups[it[1]]=groups[it[1]]||[]).push({ni,i,it,nation:n.name,nid:n.id})}));
   let gkeys=Object.keys(groups);
-  if(mapState.cat=='雕像')gkeys.sort((a,b)=>(a=='魔女雕像'?-1:b=='魔女雕像'?1:Math.min(...groups[a].map(o=>o.ni))-Math.min(...groups[b].map(o=>o.ni))||a.localeCompare(b)));
-  else gkeys.sort();
+  gkeys.sort((a,b)=>{
+   if(mapState.cat=='雕像'){if(a=='魔女雕像')return -1;if(b=='魔女雕像')return 1}
+   let fa=groups[a][0],fb=groups[b][0];
+   return fa.ni-fb.ni||fa.i-fb.i;
+  });
   body=gkeys.map(g=>{
    let open=mapState.openGroup==g;
    let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(o.nid,o.it[4])}</span>`:''}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
