@@ -1,8 +1,8 @@
 {
   "name": "杖劍傳說工具",
   "short_name": "杖劍工具",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/swordxstaff-tool/",
+  "scope": "/swordxstaff-tool/",
   "display": "standalone",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
@@ -19,5 +19,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "/swordxstaff-tool/"
 }
