@@ -740,7 +740,7 @@ function mapSheetTab(t){mapState.sheetTab=t;mapState.openGroup=null;renderMapShe
 function mapGoNation(ni){mapState.nation=ni;mapState.hl=null;mapState.sheetOpen=false;mapState._fit=true;renderMap()}
 const MAPGODPROP={1001:'經驗值',1005:'羅拉',1007:'時之砂',1009:'木材',1011:'石塊',1017:'歷戰精華',1026:'凍乾',1032:'粗煉石'};
 const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,1005],"雕鴞寶庫":[1001,1011],"密林寶庫":[1001,1032],"阻塞密林":[1001,1017],"下沉森林":[1001,1009],"蘑菇林":[1001,1011],"隱藏營地":[1001,1005],"藏匿點":[1001,1032],"晨曦島":[1001,1007]},"total":49,"sum":{"1001":49,"1009":9,"1011":8,"1005":8,"1032":8,"1007":8,"1017":8}},"12":{"r":{"懸崖祕藏":[1001,1032],"險地祕藏":[1001,1017],"深谷祕藏":[1001,1017],"藤蔓角落":[1001,1005],"熔火祕藏":[1001,1007],"藤蔓荒原":[1001,1026],"巨石半島":[1001,1009],"巨石平原":[1001,1011],"火山裂谷":[1001,1005],"荒原隱谷":[1001,1032],"康寧島":[1001,1007],"若雲島":[1001,1017],"夕陽島":[1001,1009],"禿鷲高崖":[1001,1011],"巨蜥孤島":[1001,1005]},"total":68,"sum":{"1001":68,"1009":10,"1011":10,"1005":10,"1032":10,"1007":10,"1017":9,"1026":9}},"13":{"r":{"鑰匙寶庫一":[1001,1026],"鑰匙寶庫二":[1001,1017],"鑰匙寶庫三":[1001,1007],"鑰匙寶庫四":[1001,1011],"鑰匙寶庫五":[1001,1011],"藤蔓樹林":[1001,1032],"巨石懸崖":[1001,1007],"巨石櫻林":[1001,1017],"甜魚島":[1001,1026],"魚人島":[1001,1009],"紅樹島":[1001,1011],"海葵島":[1001,1005],"狸貓島":[1001,1032],"甲蟲島":[1001,1007],"硫磺樹林":[1001,1017],"沼澤幽境":[1001,1026]},"total":74,"sum":{"1001":74,"1017":11,"1026":11,"1009":11,"1011":11,"1005":10,"1032":10,"1007":10}},"14":{"r":{"鐵門閂":[1001,1011],"玉蟾島":[1001,1009],"鎖鑰之地":[1001,1011],"玄黃嶺":[1001,1005],"落鶩洲":[1001,1017],"銅山鐵壁":[1001,1007],"邊陲寶庫":[1001,1026],"冰封寶庫":[1001,1007],"封山石":[1001,1032]},"total":79,"sum":{"1001":79,"1005":12,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11}},"17":{"r":{"救贖寶藏":[1001,1007],"悲悼之海":[1001,1011],"白霧之林":[1001,1009],"消亡寶藏":[1001,1011],"蒼穹神殿":[1001,1005],"無生寶藏":[1001,1026],"祭禮寶庫":[1001,1005],"密鑰星台":[1001,1009],"崩壞盡頭":[1001,1026]},"total":78,"sum":{"1001":78,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11,"1005":11}},"19":{"r":{"愚妄灘涂":[1001,1005],"歡歌灘涂":[1001,1026],"歡趣寶庫":[1001,1007],"祕密工廠":[1001,1011],"奇寶高台":[1001,1005],"嬉笑之所":[1001,1011],"星雲寶庫":[1001,1011],"寶藏工廠":[1001,1026]},"total":81,"sum":{"1001":81,"1007":12,"1017":12,"1026":12,"1009":11,"1011":12,"1005":11,"1032":11}},"21":{"r":{"雪覆寶庫":[1001,1007],"藏炎寶庫":[1001,1017],"凜冬寶庫":[1001,1026],"失序寶庫":[1001,1009],"失卻寶庫":[1001,1026]},"total":81,"sum":{"1001":81,"1005":12,"1032":12,"1007":12,"1017":12,"1026":11,"1009":11,"1011":11}},"23":{"r":{"翡翠祕庫":[1001,1032],"碧風祕庫":[1001,1032],"赤焰祕庫":[1001,1032],"曜金祕庫":[1001,1017],"明晶祕庫":[1001,1009]},"total":80,"sum":{"1001":80,"1009":12,"1011":12,"1005":12,"1032":11,"1007":11,"1017":11,"1026":11}}};
-function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>MAPGODPROP[p]+'產量加成 +1%').join('、')}
+function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>(p==1001?'經驗':MAPGODPROP[p])+'+1%').join('、')}
 function mapToggleNation(ni){mapState.openNation=mapState.openNation==ni?null:ni;renderMapSheet()}
 const MAPSTATUE={
 '魔女雕像':'星之願×10（2%）／×1（20%）；詛咒：防禦、速度、生命上限、攻防血速全 -50%（各16%）；生命上限-10%＋雷擊（14%）',
@@ -757,6 +757,7 @@ const MAPSTATUE={
 function mapStatueText(nm){return MAPSTATUE[nm]||''}
 function renderMapSheet(){
  let el=document.getElementById('mapSheet');if(!el)return;
+ let _sb=el.querySelector('.mapsheetbody'),_st=_sb?_sb.scrollTop:0;
  let data=window.MAPDATA||[];
  if(!mapState.sheetOpen||!data.length){el.innerHTML='';return}
  let rail=MAPCATS.map(c=>`<button class="${c==mapState.cat?'on':''}" onclick="mapSheetCat('${c}')">${mapIconImg(c,c)}<span>${c=='開圖道具'?'開圖':c}</span></button>`).join('');
@@ -772,7 +773,7 @@ function renderMapSheet(){
   else gkeys.sort();
   body=gkeys.map(g=>{
    let open=mapState.openGroup==g;
-   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(o.nid,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(g)}</span>`:''}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
+   let rows=open?groups[g].map(o=>`<button class="maploc" onclick="mapJump(${o.ni},${o.i})"><span>${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(o.nid,o.it[4])}</span>`:''}</span><small>${o.nation}　前往 ›</small></button>`).join(''):'';
    return `<div class="mapgroup"><button onclick="mapToggleGroup('${g.replace(/'/g,"\\'")}')">${mapIconImg(mapState.cat,g)}${g}　<small>${groups[g].length}個 ${open?'⌄':'›'}</small>${mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(g)}</span>`:''}</button>${rows}</div>`}).join('')||'<p class="note">無資料</p>';
  }else{
   body=data.map((n,ni)=>{
@@ -791,7 +792,7 @@ function renderMapSheet(){
      let cnt={};rowsAll.forEach(o=>cnt[o.it[1]]=(cnt[o.it[1]]||0)+1);
      list=Object.keys(cnt).map(nm=>`<div class="maploc"><span>${mapIconImg('食材',nm)}${nm}</span><small>${cnt[nm]} 個採集點</small></div>`).join('');
     }else{
-     list=rowsAll.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:mapState.cat=='雕像'?`<br><span class="mapgod">重複拜訪：${mapStatueText(o.it[1])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
+     list=rowsAll.map(o=>`<button class="maploc" onclick="mapJump(${ni},${o.i})"><span>${o.it[1]}・${o.it[4]}${mapState.cat=='開圖道具'?`<br><span class="mapgod">${mapGodText(n.id,o.it[4])}</span>`:''}</span><small>前往 ›</small></button>`).join('');
     }
     rows=head+note+(list||'<div class="maploc"><span>無資料</span></div>');
    }
@@ -812,6 +813,7 @@ function renderMapSheet(){
 <p class="note">地圖上只保留這三組有限採集食材；青禾、海之淚、蘑菇、銅玫瑰等無週期上限的無限採集物不列入。採集點在公共區域，其他玩家也可能先採走。</p></div>`;
  }
  el.innerHTML=`<div class="mapsheetbg" onclick="if(event.target==this)mapCloseSheet()"><div class="mapsheet"><div class="maprail">${rail}</div><div class="mapsheetmain"><div class="mapsheethead">${head}</div><div class="mapsheetbody">${body}</div></div></div></div>`;
+ let _nb=el.querySelector('.mapsheetbody');if(_nb&&_st)_nb.scrollTop=_st;
 }
 function mapToggleGroup(g){mapState.openGroup=mapState.openGroup==g?null:g;renderMapSheet()}
 function mapSetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;renderMap()}
