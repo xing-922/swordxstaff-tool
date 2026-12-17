@@ -280,7 +280,7 @@ main span[style*="font-size"]{font-size:17px!important}
 .mapnationcard h3{font-size:18px!important;margin-bottom:4px!important}.mapnationcard p{font-size:13.5px!important;line-height:1.45!important}
 .mapgo{padding:6px 14px!important}.maptopbar{gap:8px!important;border-radius:10px!important;padding:10px 13px!important;font-size:15px!important}
 .maplist{margin-top:8px!important}.mapgroup{border-radius:9px!important;margin:6px 0!important}
-.mapgroup>button{padding:8px 10px!important}.maploc{padding:7px 10px!important;gap:8px!important}
+.mapgroup>button{padding:8px 10px!important}.maploc{padding:7px 10px!important;gap:8px!important}.maploc small{white-space:nowrap;flex:0 0 auto;align-self:center}
 @media(max-width:760px){
  main{margin-left:0!important;width:100%!important;padding:10px!important}nav{width:190px!important}
  h1{font-size:18px!important}.card{padding:9px!important}
@@ -743,17 +743,17 @@ const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,100
 function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>MAPGODPROP[p]+'產量加成 +1%').join('、')}
 function mapToggleNation(ni){mapState.openNation=mapState.openNation==ni?null:ni;renderMapSheet()}
 const MAPSTATUE={
-'魔女雕像':'2% 星之願×10、20% 星之願×1、16% 防禦-50%、16% 速度-50%、16% 生命上限-50%、16% 攻防血速全-50%、14% 生命上限-10%＋雷擊追蹤',
-'朧月真君雕像':'隨機祝福：5% 攻擊+40%、25% 攻擊+20%、70% 攻擊+10%（整場戰鬥）',
-'睿智法師雕像':'隨機祝福：5% 狀態傷害+40%、25% 狀態傷害+20%、70% 狀態傷害+10%（整場戰鬥）',
-'無名勇者雕像':'隨機祝福：5% 暴擊率+40%、25% 暴擊率+20%、70% 暴擊率+10%（整場戰鬥）',
-'岩拳鬥者雕像':'隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
-'鐵甲騎士雕像':'隨機祝福：5% 速度+40%、25% 速度+20%、70% 速度+10%（整場戰鬥）',
-'飛鳶武者雕像':'隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
-'霜雪神女雕像':'隨機祝福：5% 狀態傷害+40%、25% 狀態傷害+20%、70% 狀態傷害+10%（整場戰鬥）',
-'冰魄英豪雕像':'隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）',
-'灼燼神女雕像':'隨機祝福：5% 暴擊率+40%、25% 暴擊率+20%、70% 暴擊率+10%（整場戰鬥）',
-'火羽英豪雕像':'隨機祝福：5% 防禦+40%、25% 防禦+20%、70% 防禦+10%（整場戰鬥）'};
+'魔女雕像':'星之願×10（2%）／×1（20%）；詛咒：防禦、速度、生命上限、攻防血速全 -50%（各16%）；生命上限-10%＋雷擊（14%）',
+'朧月真君雕像':'攻擊祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'睿智法師雕像':'狀態傷害祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'無名勇者雕像':'暴擊率祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'岩拳鬥者雕像':'防禦祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'鐵甲騎士雕像':'速度祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'飛鳶武者雕像':'防禦祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'霜雪神女雕像':'狀態傷害祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'冰魄英豪雕像':'防禦祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'灼燼神女雕像':'暴擊率祝福 +10%（70%）／+20%（25%）／+40%（5%）',
+'火羽英豪雕像':'防禦祝福 +10%（70%）／+20%（25%）／+40%（5%）'};
 function mapStatueText(nm){return MAPSTATUE[nm]||''}
 function renderMapSheet(){
  let el=document.getElementById('mapSheet');if(!el)return;
