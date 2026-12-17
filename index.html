@@ -295,7 +295,9 @@ main span[style*="font-size"]{font-size:17px!important}
 /* pet badge visual center alignment: source badge center is offset up-left in its 128x126 image */
 .abnode{overflow:visible!important}
 .abnode img{display:block!important;object-position:center!important;transform:translate(3%,2.6%) scale(1.08);transform-origin:center!important}
-</style></head><body>
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+</head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
@@ -814,4 +816,5 @@ mapState._fit=true;
 
 show();
 addEventListener('load',()=>{try{show()}catch(e){console.error(e)}});
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body></html>
