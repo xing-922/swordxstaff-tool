@@ -398,7 +398,7 @@ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.
 if(!window._pageInit)window._pageInit={};
 try{
 if(!window._pageInit[id]){window._pageInit[id]=1;
-if(id=='exp'){let e=$('#expStart');if(e&&!e.value){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());e.value=d.toISOString().slice(0,16)}calcExp()}else if(id=='timeline')calcTimeline();else if(id=='commission')Promise.allSettled([loadJS('commission-data.js?v=202612180050'),loadJS('dungeon-data.js?v=202612180105'),loadJS('dungeon-icons.js?v=202612180112')]).then(renderCommission).catch(()=>{});else if(id=='petdex')loadJS('petdex-icons.js?v=202612180745').then(applyPetIcons).catch(()=>{});else if(id=='ability')loadJS('pet-icons.js?v=202612170050').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js?v=202612170612').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js?v=202612182223').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='map')Promise.allSettled([loadJS('map-data.js?v=202612170612'),loadJS('map-icons.js?v=202612170612')]).then(()=>renderMap());else if(id=='progress')renderProg();}
+if(id=='exp'){calcExp();expStartTick()}else if(id=='timeline')calcTimeline();else if(id=='commission')Promise.allSettled([loadJS('commission-data.js?v=202612180050'),loadJS('dungeon-data.js?v=202612180105'),loadJS('dungeon-icons.js?v=202612180112')]).then(renderCommission).catch(()=>{});else if(id=='petdex')loadJS('petdex-icons.js?v=202612180745').then(applyPetIcons).catch(()=>{});else if(id=='ability')loadJS('pet-icons.js?v=202612170050').then(()=>{ABIMG=window.ABIMG||{};abRender()}).catch(()=>abRender());else if(id=='skilllist')loadJS('skill-icons.js?v=202612170612').then(()=>{SKICON=window.SKICON||{};renderSkills()}).catch(()=>renderSkills());else if(id=='partners')loadJS('partner-images.js?v=202612182223').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>renderPartners());else if(id=='map')Promise.allSettled([loadJS('map-data.js?v=202612170612'),loadJS('map-icons.js?v=202612170612')]).then(()=>renderMap());else if(id=='progress')renderProg();}
 if(id=='partners')loadJS('partner-images.js?v=202612182223').then(()=>{PAIMG=window.PAIMG||PAIMG;renderPartners()}).catch(()=>{});else if(id=='timeline'){let p=document.getElementById('progOpen'),o=document.getElementById('openDate');if(p&&o)p.value=o.value;calcTimeline()}else if(id=='progress'){let p=document.getElementById('progOpen'),o=document.getElementById('openDate');if(p&&o)p.value=o.value;renderProg()}
 }catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}}
 addEventListener('hashchange',show);
@@ -448,7 +448,6 @@ ${inp('stPet','幻獸等級（4隻統一）',120)}${inp('stTre','古遺物共鳴
 // exp
 H+=`<section id="exp"><h1>角色經驗</h1><div class="card">
 <label>賽季 <select class="select" id="expSeason">${[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}"${i==1?' selected':''}>S${i}（上限${70+i*30}級）</option>`).join('')}</select></label>
-<label>升級開始時間 <input class="input" id="expStart" type="datetime-local"></label>
 ${inp('expCur','當前等級',100)}${inp('expTgt','目標等級',101)}
 ${inp('expHave','當前經驗（參照遊戲顯示）',0)}${inp('expHour','每小時獲得經驗',56259)}
 ${inp('expDaily','每日加速次數（含免費）',1)}
@@ -697,10 +696,12 @@ if(c<cap)need+=D.roleExp[Math.min(t,cap)]-D.roleExp[c]-have;
 if(t>cap){let from=Math.max(c,cap);need+=D.seasonExp[season][t-cap]-D.seasonExp[season][from-cap]-(c>=cap?have:0)}
 return need}
 setTimeout(()=>{let e=$('#expStart');if(e&&!e.value){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());e.value=d.toISOString().slice(0,16)}},0);
+let expBase=null,expTimer=null;
+function expStartTick(){if(expTimer)return;expTimer=setInterval(()=>{let sec=$('#exp');if(!sec||!sec.classList.contains('active'))return;let haveEl=$('#expHave'),h=num('expHour');if(!haveEl||!(h>0))return;let now=Date.now();if(!expBase||expBase.h!==h)expBase={have:nonNegInt('expHave')||0,at:now,h};if(document.activeElement!==haveEl){haveEl.value=Math.floor(expBase.have+h/3600*(now-expBase.at)/1000)}calcExp()},1000)}
 function calcExp(){let season=+$('#expSeason').value,cap=100+season*30,maxLv=cap+D.seasonExp[season].length-1;
 let c=intIn('expCur',1,maxLv),t=intIn('expTgt',1,maxLv),have=nonNegInt('expHave'),h=num('expHour'),daily=nonNegInt('expDaily'),crystal=nonNegInt('expCrystal');
-let start=new Date($('#expStart').value);
-if(c==null||t==null||have==null||daily==null||crystal==null||!(h>0)||isNaN(start)){$('#expOut').textContent=`請輸入：等級1–${maxLv}、經驗/次數≥0、每小時經驗>0、開始時間`;return}
+let start=new Date();
+if(c==null||t==null||have==null||daily==null||crystal==null||!(h>0)){$('#expOut').textContent=`請輸入：等級1–${maxLv}、經驗/次數≥0、每小時經驗>0`;return}
 if(t<=c){$('#expOut').textContent='目標等級要大於當前等級';return}
 let nextNeed=expNeed(c,c+1,0,season);
 if(have>=nextNeed){$('#expOut').textContent=`當前經驗已超過升1級所需 ${fmt(nextNeed)}，請確認等級/經驗`;return}
@@ -1061,7 +1062,7 @@ addEventListener('load',()=>{try{show()}catch(e){console.error(e)}});
 }
 document.addEventListener('input',e=>{let sec=e.target.closest('section');if(!sec)return;let id=sec.id;
 try{
-if(id=='star')calcStar();else if(id=='exp')calcExp();else if(id=='rank')calcRank();
+if(id=='star')calcStar();else if(id=='exp'){if(e.target.id=='expHave')expBase=null;calcExp();expStartTick()}else if(id=='rank')calcRank();
 else if(id=='pet'){calcPet();calcPetCan()}
 else if(['equip','treasure','skill'].includes(id)){let slots={equip:5,treasure:20,skill:8}[id];calcCost(id);calcCan(id,slots)}
 else if(id=='gems'&&typeof calcGems=='function')calcGems();
