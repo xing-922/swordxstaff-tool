@@ -566,16 +566,22 @@ H+=`<section id="skilllist"><h1>技能列表與轉職對比</h1><div class="card
 <p class="note">先選角色位階，再選職業。點開技能後可用下方按鈕切換數值品階（品階帶最低階），傷害依所選技能等級與數值品階計算，固定傷害曲線依技能轉職階（7–9轉為推算值）；橘色效果字可點開說明。</p></div>
 <div class="modal" id="skModal" onclick="if(event.target==this)closeSkill()"><div class="skcard" id="skCard"></div></div></section>`;
 H+=`<section id="commission"><h1>委託怪查詢</h1><p class="note">分國度選怪，看副本卡片，點副本看路線節點。打副本解委託殺怪。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><label>國度篩選 <select class="select" id="commNationSel" onchange="commNation=this.value;commMonster='';renderCommission()"></select></label><label>怪物篩選 <select class="select" id="commMonsterSel" onchange="commMonster=this.value;renderCommission()"></select></label><label>搜尋怪物 <input class="input" id="commQ" oninput="renderCommission()"></label></div><div id="commOut">載入中…</div><div id="commRoute"></div></section>`;
-let commNation='',commMonster='';
+let commNation='',commMonster='',commRouteTag='';
 function commColor(n){return {'森':'#7ac74f','山':'#e8c33a','澤':'#5bc0de','龍':'#9fd8d8','羽':'#d48fd0','哈':'#b48fd0','伊':'#e08a5a','艾':'#7ad0a0','諾':'#8a9fd0'}[n]||'#888'}
 function renderCommission(){let D=window.DUNGEON;if(!D)return;let q=($('#commQ')?$('#commQ').value.trim():'');
 let ns=$('#commNationSel');ns.innerHTML='<option value="">全部國度</option>'+D.nations.map(n=>`<option ${commNation==n.name?'selected':''}>${n.name}</option>`).join('');
 let mons=(window.COMMISSION||[]).filter(m=>D.monsters[m.name]&&D.monsters[m.name].d.length&&(!q||m.name.includes(q))&&(!commNation||D.monsters[m.name].n.includes(commNation)));if(commMonster&&!(D.monsters[commMonster]&&D.monsters[commMonster].d.length))commMonster='';
 let ms=$('#commMonsterSel');ms.innerHTML='<option value="">全部怪物</option>'+mons.map(m=>`<option ${commMonster==m.name?'selected':''}>${m.name}</option>`).join('');
 let qTags=q?new Set(mons.flatMap(m=>D.monsters[m.name].d)):null;let dgs=D.dungeons.filter(d=>(!commNation||d.nation==commNation)&&(!qTags||qTags.has(d.tag))&&(!commMonster||(D.monsters[commMonster]&&D.monsters[commMonster].d.includes(d.tag))));
-$('#commOut').innerHTML='<p><b>副本</b>'+(commMonster?'（含'+commMonster+'）':'')+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'
-+dgs.map(d=>`<div onclick="showRoute('${d.tag}')" style="cursor:pointer;border-radius:10px;overflow:hidden;background:var(--xh-card)"><img loading="lazy" src="${d.cover}" style="width:100%;display:block" alt=""><div style="background:${commColor(d.short)};color:#111;text-align:center;padding:6px;font-weight:700">${d.tag}</div></div>`).join('')+'</div>'}
-function showRoute(tag){let D=window.DUNGEON,d=D.dungeons.find(x=>x.tag==tag),r=d.routes[0],I=window.DGICON||{};
+let hint=d=>{let t=commMonster?[commMonster]:(q?mons.filter(m=>D.monsters[m.name].d.includes(d.tag)).map(m=>m.name):[]);return t.length?`<div style="background:#3a1414;color:#ff8a8a;text-align:center;padding:4px;font-size:13px;font-weight:700">${t.join('、')}</div>`:''};
+$('#commOut').innerHTML='<p><b>副本</b>'+(commMonster?'（含'+commMonster+'）':(q?'（搜尋：'+q+'，點副本直接看怪的位置）':''))+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'
++dgs.map(d=>`<div onclick="showRoute('${d.tag}')" style="cursor:pointer;border-radius:10px;overflow:hidden;background:var(--xh-card)"><img loading="lazy" src="${d.cover}" style="width:100%;display:block" alt=""><div style="background:${commColor(d.short)};color:#111;text-align:center;padding:6px;font-weight:700">${d.tag}</div>${hint(d)}</div>`).join('')+'</div>';
+if(commRouteTag){if(dgs.some(d=>d.tag==commRouteTag))showRoute(commRouteTag,true);else{commRouteTag='';$('#commRoute').innerHTML=''}} }
+function showRoute(tag,noScroll){let D=window.DUNGEON,d=D.dungeons.find(x=>x.tag==tag);if(!d)return;commRouteTag=tag;let I=window.DGICON||{};
+let q=($('#commQ')?$('#commQ').value.trim():'');
+let targets=commMonster?[commMonster]:(q?Object.keys(D.monsters).filter(n=>n.includes(q)&&D.monsters[n].d.includes(tag)) :[]);
+let r=d.routes.find(rt=>targets.length&&rt.nodes.some(n=>n.m.some(m=>targets.includes(m[0]))))||d.routes[0];
+if(targets.length==1&&commMonster!=targets[0]){commMonster=targets[0];let ms=$('#commMonsterSel');if(ms&&[...ms.options].some(o=>o.value==commMonster))ms.value=commMonster}
 let maxR=Math.max(...r.nodes.map(n=>n.r)),maxC=Math.max(...r.nodes.map(n=>n.c));
 let W=560,H=Math.max(520,(maxR+1)*86),x0=92,x1=W-56,yTop=54,yBot=H-54;
 let px=c=>x0+(x1-x0)*c/4, py=row=>yBot-(yBot-yTop)*row/maxR;
@@ -584,10 +590,10 @@ let lines=r.nodes.flatMap(n=>(n.next||[]).filter(id=>byId[id]).map(id=>`<line x1
 let grades=[['S','#EE995A'],['A','#C981EF'],['B','#79A9E4'],['C','#73C49F'],['D','#DAD7D7']];
 let barH=H-40,seg=barH/5;
 let bar=grades.map((g,i)=>`<rect x="10" y="${20+i*seg}" width="52" height="${seg+18}" rx="26" fill="${g[1]}"/><text x="36" y="${20+i*seg+seg/2+7}" text-anchor="middle" font-size="22" font-weight="700" fill="#222">${g[0]}</text>`).join('');
-let nodes=r.nodes.map(n=>{let hit=commMonster&&n.m.some(m=>m[0]==commMonster),cnt=hit?n.m.find(m=>m[0]==commMonster)[1]:0,x=px(n.c),y=py(n.r),start=n.r==0;
+let nodes=r.nodes.map(n=>{let hits=n.m.filter(m=>targets.includes(m[0])),hit=hits.length>0,cnt=hits.map(m=>m[1]).join('+'),x=px(n.c),y=py(n.r),start=n.r==0;
 return `<g><title>${n.m.map(m=>m[0]+'×'+m[1]).join('、')}</title><image href="${start&&I.bgPass?I.bgPass:I.bg||''}" x="${x-34}" y="${y-30}" width="68" height="60"/><image href="${I[n.t]||''}" x="${x-24}" y="${y-22}" width="48" height="44"/>${n.t==3&&I.giftE?`<image href="${I.giftE}" x="${x+16}" y="${y+6}" width="24" height="24"/>`:''}${n.t>=4&&n.t<=5&&I.giftB?`<image href="${I.giftB}" x="${x+16}" y="${y+6}" width="24" height="24"/>`:''}${hit?`<circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#f00" stroke-width="4"/><text x="${x+44}" y="${y+8}" font-size="26" font-weight="800" fill="#f00">${cnt}</text>`:''}</g>`}).join('');
-$('#commRoute').innerHTML=`<h2>${d.tag} 路線</h2><p class="note">難度：${r.diff.join('／')}，由下往上打${commMonster?'，紅圈是'+commMonster+'，旁邊數字是數量':''}</p><div style="background:#15181d;border-radius:12px;max-width:560px;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${bar}${lines}${nodes}${commMonster?`<text x="76" y="${H-18}" font-size="24" font-weight="800" fill="#f00">${commMonster}</text>`:''}</svg></div>`;
-$('#commRoute').scrollIntoView({behavior:'smooth'})}
+$('#commRoute').innerHTML=`<h2>${d.tag} 路線</h2><p class="note">難度：${r.diff.join('／')}，由下往上打${targets.length?'，紅圈是'+targets.join('、')+'，旁邊數字是數量':''}</p><div style="background:#15181d;border-radius:12px;max-width:560px;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${bar}${lines}${nodes}${targets.length?`<text x="76" y="${H-18}" font-size="24" font-weight="800" fill="#f00">${targets.join('、')}</text>`:''}</svg></div>`;
+if(!noScroll)$('#commRoute').scrollIntoView({behavior:'smooth'})}
 // partners
 H+=`<section id="partners"><h1>夥伴好感度</h1>
 <label>搜尋夥伴 <input class="input" id="paSearch" oninput="renderPartners()"></label>
