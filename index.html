@@ -492,7 +492,7 @@ let petSrc=D.pets[m.adultIcon]||D.pets[m.youngIcon]||'';
 let used=new Set();let skills=[];let kind='';
 [...clone.children].forEach(node=>{if(node.tagName=='H3'){kind=node.textContent.includes('實體化')?'實體化':'支援';return}
 if(node.tagName!='P')return;let b=node.querySelector('b');if(!b)return;
-let raw=b.textContent.trim();let phase='';let pm=raw.match(/（(幼年期|成年期)）/);if(pm)phase=pm[1];
+let raw=b.textContent.trim();let phase='';let pm=(raw+node.textContent).match(/（(幼年期|成年期)）/);if(pm)phase=pm[1];
 let sname=raw.replace(/（(幼年期|成年期)）/g,'').trim();
 let mi=m.skills.findIndex((sk,i)=>!used.has(i)&&sk.name==sname);if(mi>=0)used.add(mi);
 let sk=mi>=0?m.skills[mi]:null;let icon=sk?(D.skills[sk.icon]||D.pets[sk.fallbackIcon]||petSrc):petSrc;
