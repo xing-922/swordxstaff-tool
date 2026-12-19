@@ -856,10 +856,8 @@ let fr=x[8][ri+1];
 if((r[2]==231||r[2]==232)&&fr&&(fr[2]==235||fr[2]==236)){let curve=SKFIXED235[tier]&&SKFIXED235[tier][fr[2]==235?0:1];let fb=curve?curve[lv-1]||0:0;
 if(fb)fx='+'+skFmtFixed(fb*(fr[1]/10000)*SKFIXED235RANK[rnk-1])}
 return `<div class="skrow"><span>${r[0]}</span><b>${skFmtPct(pct)}${fx}</b></div>`}).join('');return rows};
-// 只顯示實際有的品階：開頭數值與下一品階相同的是不存在的低品階，結尾與上一品階相同的是不存在的高品階；全品階同值只留技能本身品階一顆。
-let sig=SKQUAL.map((v,q)=>rowsFor(q,0));let avail;
-if(sig.every(v=>v==sig[0]))avail=[defq];
-else{let lo=0;while(lo<5&&sig[lo]==sig[lo+1])lo++;let hi=5;while(hi>0&&sig[hi]==sig[hi-1])hi--;avail=[];for(let q=lo;q<=hi;q++)avail.push(q)}
+// 424招 MaxRankLimit 全為0（無上限），都可升到不朽；部分被動數值不隨品質變，但品質按鈕仍全顯示。
+let avail=[0,1,2,3,4,5];
 if(!avail.includes(qi))qi=avail.reduce((a,b)=>Math.abs(b-qi)<Math.abs(a-qi)?b:a,avail[0]);
 let star=Math.min(SKSTARS[qi],Math.max(0,starArg||0));let rows=rowsFor(qi,star);
 let extra=[];if(x[6])extra.push('元素：'+x[6]);if(x[13]&&!/^[A-Za-z]+:/.test(x[13]))extra.push('被動加成：'+x[13]);
