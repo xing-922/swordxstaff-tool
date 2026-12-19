@@ -784,7 +784,8 @@ $('#petCanOut').textContent=`可到等級：${lv.join('、')}\n使用凍干：�
 const RANKF=[['稀有',0.49],['史詩',0.56],['傳說',0.7],['奇蹟',0.875],['神話',1.085],['不朽',1.4]];
 
 function skIcon(x,cls){let u=SKICON[x[0]];return u?`<img loading="lazy" decoding="async" class="${cls}" src="${u}" alt="">`:`<span class="${cls} sknoicon">${x[0][0]}</span>`}
-function renderSkills(){let rankI=+$('#skRank').value,prof=$('#skProf').value,out=$('#skOut'),q=($('#skSearch')?$('#skSearch').value.trim():'');
+function skPrefsRestore(){try{let v=JSON.parse(localStorage.getItem('skPrefs')||'null');if(!v)return;if($('#skRank')&&v.r!=null)$('#skRank').value=v.r;if($('#skLevel')&&v.l)$('#skLevel').value=v.l;if($('#skProf')&&v.p!=null)$('#skProf').value=v.p}catch(e){}}
+function renderSkills(){try{localStorage.setItem('skPrefs',JSON.stringify({r:$('#skRank').value,l:$('#skLevel').value,p:$('#skProf').value}))}catch(e){}let rankI=+$('#skRank').value,prof=$('#skProf').value,out=$('#skOut'),q=($('#skSearch')?$('#skSearch').value.trim():'');
 if(q){skShown=[];let list=D.skills.filter(x=>x[0].includes(q));
 out.innerHTML=list.length?'<div class="skgrid">'+list.map(x=>{let idx=skShown.length;skShown.push(x);return `<div class="skitem" onclick="openSkill(${idx})">${skIcon(x,'skimg')}<span class="skln">${x[0]}</span><small class="skln">${x[1]}</small><small class="skln">${x[3]}・${x[4]}</small></div>`}).join('')+'</div>':'<p class="skhint">查不到技能</p>';return}
 if(!prof){out.innerHTML='<p class="skhint">請先選擇角色位階和職業</p>';skShown=[];return}
@@ -965,7 +966,42 @@ function mapOpenSheet(){mapState.sheetOpen=true;renderMapSheet()}
 function mapCloseSheet(){mapState.sheetOpen=false;renderMapSheet()}
 function mapSheetCat(c){mapState.cat=c;mapState.hl=null;mapState.openGroup=null;mapState.sheetTab='nation';renderMap()}
 function mapSheetTab(t){mapState.sheetTab=t;mapState.openGroup=null;renderMapSheet()}
-function mapGoNation(ni){mapState.nation=ni;mapState.hl=null;mapState.sheetOpen=false;mapState._fit=true;renderMap()}
+function mapGoNation(ni){mapState.nation=ni;mapState.hl=null;mapState.sheetOpen=false;
+// ===== 欄位記憶：選擇/計算機輸入存 localStorage，重開還原（搜尋字不記）=====
+const FIELD_PREFS_KEY='swordxstaff-tool.fieldPrefs.v1';
+const PREF_SKIP=new Set(['skSearch','commQ','shadowQ','paSearch','openDate','progOpen','expFreeUsed','tlDays1','tlDays2','tlDays3','tlDays4','tlDays5','tlDays6','tlDays7']);
+const PREF_STAR_IDS=['stRole','stEquip','stSkill','stPet','stTre'];
+let fieldPrefs={};try{fieldPrefs=JSON.parse(localStorage.getItem(FIELD_PREFS_KEY)||'{}')||{}}catch(e){fieldPrefs={}}
+try{let sk=JSON.parse(localStorage.getItem('skPrefs')||'null');if(sk){if(fieldPrefs.skRank==null&&sk.r!=null)fieldPrefs.skRank=sk.r;if(fieldPrefs.skLevel==null&&sk.l)fieldPrefs.skLevel=sk.l;if(fieldPrefs.skProf==null&&sk.p!=null)fieldPrefs.skProf=sk.p}}catch(e){}
+function saveFieldPrefs(){try{localStorage.setItem(FIELD_PREFS_KEY,JSON.stringify(fieldPrefs))}catch(e){}}
+function prefEligible(el){return el&&el.id&&!PREF_SKIP.has(el.id)&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&el.type!=='radio'&&el.type!=='file'}
+function prefSaveEl(el){if(!prefEligible(el))return;fieldPrefs[el.id]=el.type==='checkbox'?!!el.checked:el.value;
+ if(PREF_STAR_IDS.includes(el.id)){starVals[starMode][el.id]=el.value;fieldPrefs._starMode=starMode;fieldPrefs._starVals=starVals}
+ saveFieldPrefs()}
+function prefApplyEl(el){if(!prefEligible(el)||PREF_STAR_IDS.includes(el.id)||!(el.id in fieldPrefs))return;let v=fieldPrefs[el.id];
+ if(el.type==='checkbox')el.checked=!!v;
+ else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value==v))el.value=v}
+ else el.value=v}
+function prefRestoreAll(root){(root||document).querySelectorAll('input[id],select[id],textarea[id]').forEach(prefApplyEl)}
+// 狀態變數為準的欄位先同步變數，render 時才不會被覆蓋
+if(fieldPrefs.commNationSel!=null)commNation=fieldPrefs.commNationSel;
+if(fieldPrefs.commMonsterSel!=null)commMonster=fieldPrefs.commMonsterSel;
+if(fieldPrefs.shadowPhaseSel!=null&&fieldPrefs.shadowPhaseSel!=='')shadowPhase=+fieldPrefs.shadowPhaseSel;
+if(fieldPrefs.shadowModeSel)shadowMode=fieldPrefs.shadowModeSel;
+if(fieldPrefs.abType!=null&&fieldPrefs.abType!=='')abType=+fieldPrefs.abType;
+// 原初之星雙模式各自記
+if(fieldPrefs._starVals){['actual','season'].forEach(m=>{if(fieldPrefs._starVals[m])Object.assign(starVals[m],fieldPrefs._starVals[m])})}
+if(fieldPrefs._starMode==='season'||fieldPrefs._starMode==='actual'){starMode=fieldPrefs._starMode;
+ $('#stModeActual').classList.toggle('on',starMode=='actual');$('#stModeSeason').classList.toggle('on',starMode=='season');
+ Object.keys(starVals[starMode]).forEach(id=>{let e=document.getElementById(id);if(e){e.value=starVals[starMode][id];e.closest('label').firstChild.textContent=starLabels[starMode][id]+' '}})}
+const _setStarModeOrig=setStarMode;setStarMode=function(m){_setStarModeOrig(m);fieldPrefs._starMode=starMode;fieldPrefs._starVals=starVals;saveFieldPrefs()};
+prefRestoreAll(document);
+document.addEventListener('input',e=>prefSaveEl(e.target));
+document.addEventListener('change',e=>prefSaveEl(e.target));
+// 動態產生的欄位（夥伴升級模擬等）出現時還原
+new MutationObserver(muts=>{muts.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(prefEligible(n))prefApplyEl(n);if(n.querySelectorAll)n.querySelectorAll('input[id],select[id],textarea[id]').forEach(prefApplyEl)}}))}).observe(document.getElementById('main'),{childList:true,subtree:true});
+
+mapState._fit=true;renderMap()}
 const MAPGODPROP={1001:'經驗值',1005:'羅拉',1007:'時之砂',1009:'木材',1011:'石塊',1017:'歷戰精華',1026:'凍乾',1032:'粗煉石'};
 const MAPGODDESS={"11":{"r":{"兔子寶庫":[1001,1007],"峽谷深處":[1001,1005],"雕鴞寶庫":[1001,1011],"密林寶庫":[1001,1032],"阻塞密林":[1001,1017],"下沉森林":[1001,1009],"蘑菇林":[1001,1011],"隱藏營地":[1001,1005],"藏匿點":[1001,1032],"晨曦島":[1001,1007]},"total":49,"sum":{"1001":49,"1009":9,"1011":8,"1005":8,"1032":8,"1007":8,"1017":8}},"12":{"r":{"懸崖祕藏":[1001,1032],"險地祕藏":[1001,1017],"深谷祕藏":[1001,1017],"藤蔓角落":[1001,1005],"熔火祕藏":[1001,1007],"藤蔓荒原":[1001,1026],"巨石半島":[1001,1009],"巨石平原":[1001,1011],"火山裂谷":[1001,1005],"荒原隱谷":[1001,1032],"康寧島":[1001,1007],"若雲島":[1001,1017],"夕陽島":[1001,1009],"禿鷲高崖":[1001,1011],"巨蜥孤島":[1001,1005]},"total":68,"sum":{"1001":68,"1009":10,"1011":10,"1005":10,"1032":10,"1007":10,"1017":9,"1026":9}},"13":{"r":{"鑰匙寶庫一":[1001,1026],"鑰匙寶庫二":[1001,1017],"鑰匙寶庫三":[1001,1007],"鑰匙寶庫四":[1001,1011],"鑰匙寶庫五":[1001,1011],"藤蔓樹林":[1001,1032],"巨石懸崖":[1001,1007],"巨石櫻林":[1001,1017],"甜魚島":[1001,1026],"魚人島":[1001,1009],"紅樹島":[1001,1011],"海葵島":[1001,1005],"狸貓島":[1001,1032],"甲蟲島":[1001,1007],"硫磺樹林":[1001,1017],"沼澤幽境":[1001,1026]},"total":74,"sum":{"1001":74,"1017":11,"1026":11,"1009":11,"1011":11,"1005":10,"1032":10,"1007":10}},"14":{"r":{"鐵門閂":[1001,1011],"玉蟾島":[1001,1009],"鎖鑰之地":[1001,1011],"玄黃嶺":[1001,1005],"落鶩洲":[1001,1017],"銅山鐵壁":[1001,1007],"邊陲寶庫":[1001,1026],"冰封寶庫":[1001,1007],"封山石":[1001,1032]},"total":79,"sum":{"1001":79,"1005":12,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11}},"17":{"r":{"救贖寶藏":[1001,1007],"悲悼之海":[1001,1011],"白霧之林":[1001,1009],"消亡寶藏":[1001,1011],"蒼穹神殿":[1001,1005],"無生寶藏":[1001,1026],"祭禮寶庫":[1001,1005],"密鑰星台":[1001,1009],"崩壞盡頭":[1001,1026]},"total":78,"sum":{"1001":78,"1032":12,"1007":11,"1017":11,"1026":11,"1009":11,"1011":11,"1005":11}},"19":{"r":{"愚妄灘涂":[1001,1005],"歡歌灘涂":[1001,1026],"歡趣寶庫":[1001,1007],"祕密工廠":[1001,1011],"奇寶高台":[1001,1005],"嬉笑之所":[1001,1011],"星雲寶庫":[1001,1011],"寶藏工廠":[1001,1026]},"total":81,"sum":{"1001":81,"1007":12,"1017":12,"1026":12,"1009":11,"1011":12,"1005":11,"1032":11}},"21":{"r":{"雪覆寶庫":[1001,1007],"藏炎寶庫":[1001,1017],"凜冬寶庫":[1001,1026],"失序寶庫":[1001,1009],"失卻寶庫":[1001,1026]},"total":81,"sum":{"1001":81,"1005":12,"1032":12,"1007":12,"1017":12,"1026":11,"1009":11,"1011":11}},"23":{"r":{"翡翠祕庫":[1001,1032],"碧風祕庫":[1001,1032],"赤焰祕庫":[1001,1032],"曜金祕庫":[1001,1017],"明晶祕庫":[1001,1009]},"total":80,"sum":{"1001":80,"1009":12,"1011":12,"1005":12,"1032":11,"1007":11,"1017":11,"1026":11}}};
 function mapGodText(nid,reg){let g=MAPGODDESS[nid]&&MAPGODDESS[nid].r[reg];if(!g)return '此區域無小女神像加成';return '小女神像：'+g.map(p=>(p==1001?'經驗':MAPGODPROP[p])+'+1%').join('、')}
