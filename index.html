@@ -840,7 +840,7 @@ const SKFIXEDRANK=[0.6,0.8,0.95,1.1,1.25,1.5,1.8,2.1,2.4,2.8,3.2,3.6,4,4.4,4.8,5
 const SKFIXED235RANK=[0.24,0.32,0.57,0.66,0.75,1.2,1.44,1.68,1.92,2.8,3.2,3.6,4,4.4,4.8,6.6,7.44,8.28,9.12,9.96,10.8,11.64,12.48,15.96,17.36,18.76,20.16,21.56,22.96,24.36,25.76,27.16,28.56,29.96];
 function skFmtPct(v){let r=Math.floor(v*10+1e-9)/10;return (r%1?r.toFixed(1):r)+'%'}
 function skFmtFixed(v){v=Math.floor(v);if(v>=10000){let w=Math.floor(v/100)/100;return (w%1?w.toFixed(2).replace(/0$/,''):w)+'萬'}return ''+v}
-function openSkill(idx,qiArg,starArg){let x=skShown[idx];if(!x)return;let rank=SKRANKS[+$('#skRank').value][0];
+function openSkill(idx,qiArg,starArg){let x=skShown[idx];if(!x)return;let _tn=parseInt(x[2])||2;let rank=(SKRANKS.find(r=>r[1]==_tn)||SKRANKS[0])[0];
 let defq=Math.max(0,SKQUAL.indexOf(x[3]));let qi=qiArg==null?defq:qiArg,lvRaw=parseInt($('#skLevel')?$('#skLevel').value:100),lv=Math.min(310,Math.max(1,isNaN(lvRaw)?100:lvRaw));
 function skRangeHtml(idx){let d=SKRANGE[idx];if(!d)return '';let dia=d[0],ox=d[1],oy=d[2];let map={};d[3].split(';').forEach(p=>{let a=p.split(',');map[a[0]+','+a[1]]=+a[2]});
 let cell=Math.max(7,Math.min(14,Math.floor(120/dia)));let half=Math.floor(dia/2);let cells='';
