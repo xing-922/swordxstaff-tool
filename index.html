@@ -395,7 +395,22 @@ const navGroups=[['總覽',[['timeline','賽季時間線'],['progress','進度�
 const pages=navGroups.flatMap(g=>g[1]);
 $('#nav').innerHTML=navGroups.map(g=>`<div class="navgroup"><button onclick="this.parentElement.classList.toggle('closed')">${g[0]}</button>${g[1].map(p=>`<a class="nav-item list-row" href="#${p[0]}" data-p="${p[0]}">${p[1]}</a>`).join('')}</div>`).join('');
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
-const _lazy={};function loadJS(src){if(_lazy[src])return _lazy[src];_lazy[src]=new Promise((res,rej)=>{let t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});return _lazy[src]} function show(){let id=(location.hash||'#timeline').slice(1);if(!pages.some(p=>p[0]==id))id='timeline';
+const _lazy={};function loadJS(src){if(_lazy[src])return _lazy[src];_lazy[src]=new Promise((res,rej)=>{let t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});return _lazy[src]} 
+/* 圖片載入順序：目前顯示的先載，載完再背景載其他 */
+const _imgQueue=[];let _imgIdle=false;
+function _imgLoad(img){if(img.dataset.src){img.src=img.dataset.src;delete img.dataset.src}img.dataset.imgdone=1}
+function _imgIdleRun(){if(_imgIdle)return;_imgIdle=true;let step=()=>{let n=0;while(_imgQueue.length&&n<8){let img=_imgQueue.shift();if(img.isConnected&&img.dataset.src){_imgLoad(img);n++}}if(_imgQueue.length){(window.requestIdleCallback||(f=>setTimeout(f,200)))(step,{timeout:1000})}else _imgIdle=false};(window.requestIdleCallback||(f=>setTimeout(f,200)))(step,{timeout:1000})}
+const _imgIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){let img=e.target;_imgIO.unobserve(img);img.fetchPriority='high';_imgLoad(img);let i=_imgQueue.indexOf(img);if(i>=0)_imgQueue.splice(i,1)}})},{rootMargin:'300px'}):null;
+function _imgProcess(img){if(img.dataset.imgdone||img.dataset.imgq)return;let src=img.getAttribute('src');if(!src||src.length<200)return;img.decoding='async';let r=img.getBoundingClientRect();let visible=r.bottom>-300&&r.top<innerHeight+300&&r.width>0;if(visible){img.fetchPriority='high';img.dataset.imgdone=1;return}if(r.height>0||img.className||img.style.width){img.dataset.src=src;img.removeAttribute('src');img.loading='lazy';img.fetchPriority='low';img.dataset.imgq=1;if(_imgIO)_imgIO.observe(img);_imgQueue.push(img);_imgIdleRun()}else{img.loading='lazy';img.dataset.imgdone=1}}
+function _imgScan(root){(root.querySelectorAll?root.querySelectorAll('img'):[]).forEach(_imgProcess);if(root.tagName=='IMG')_imgProcess(root)}
+new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1)_imgScan(n)}))}).observe(document.body,{childList:true,subtree:true});
+_imgScan(document);
+/* 目前頁的圖檔先載，載完閒置時依序背景載其他頁圖檔 */
+const _allLazy=['partner-images.js?v=202612192010','partner-skill-icons.js?v=202612192035','skill-icons.js?v=202612182316','petdex-icons.js?v=202612180745','map-icons.js?v=202612170612','dungeon-icons.js?v=202612180112','pet-icons.js?v=202612170050'];
+let _preloadGen=0;
+function schedulePreload(){let gen=++_preloadGen;let queue=_allLazy.filter(f=>!_lazy[f]);let step=()=>{if(gen!=_preloadGen||!queue.length)return;let f=queue.shift();if(_lazy[f]){step();return}loadJS(f).then(()=>{if(f.startsWith('partner-images')){PAIMG=window.PAIMG||PAIMG;if(typeof paApplyImages=='function')paApplyImages()}if(f.startsWith('skill-icons'))SKICON=window.SKICON||SKICON;(window.requestIdleCallback||(fn=>setTimeout(fn,300)))(step,{timeout:2000})}).catch(()=>{})};(window.requestIdleCallback||(fn=>setTimeout(fn,500)))(step,{timeout:3000})}
+
+function show(){let id=(location.hash||'#timeline').slice(1);if(!pages.some(p=>p[0]==id))id='timeline';
 document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==id));$('#nav').classList.remove('open');window.scrollTo(0,0);
 if(!window._pageInit)window._pageInit={};
@@ -403,7 +418,7 @@ try{
 if(!window._pageInit[id]){window._pageInit[id]=1;
 if(id=='exp'){calcExp();expStartTick()}else if(id=='timeline')calcTimeline();else if(id=='commission')Promise.allSettled([loadJS('commission-data.js?v=202612180050'),loadJS('dungeon-data.js?v=202612180105'),loadJS('dungeon-icons.js?v=202612180112'),loadJS('double-shadow-data.js?v=202612190010')]).then(()=>{renderCommission();renderShadow()}).catch(()=>{});else if(id=='petdex')loadJS('petdex-icons.js?v=202612180745').then(applyPetIcons).catch(()=>{});else if(id=='ability')Promise.allSettled([loadJS('ability-data.js?v=202612192030'),loadJS('pet-icons.js?v=202612170050')]).then(()=>{ABIMG=window.ABIMG||{};if(AB)abRender()});else if(id=='skilllist')Promise.allSettled([loadJS('skill-data.js?v=202612192030'),loadJS('skill-icons.js?v=202612182316')]).then(()=>{SKICON=window.SKICON||{};renderSkills()});else if(id=='partners')renderPartners();else if(id=='map')Promise.allSettled([loadJS('map-data.js?v=202612170612'),loadJS('map-icons.js?v=202612170612')]).then(()=>renderMap());else if(id=='progress')renderProg();}
 if(id=='partners')renderPartners();else if(id=='timeline'){let p=document.getElementById('progOpen'),o=document.getElementById('openDate');if(p&&o)p.value=o.value;calcTimeline()}else if(id=='progress'){let p=document.getElementById('progOpen'),o=document.getElementById('openDate');if(p&&o)p.value=o.value;renderProg()}
-}catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}}
+}catch(e){console.error(e);delete window._pageInit[id];let sec=document.getElementById(id);if(sec)sec.classList.add('on')}schedulePreload()}
 addEventListener('hashchange',show);
 const num=(id,d=0)=>{let v=parseFloat(document.getElementById(id).value);return isNaN(v)?d:v};
 const intIn=(id,min,max)=>{let v=num(id,NaN);return Number.isInteger(v)&&v>=min&&v<=max?v:null};
