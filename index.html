@@ -609,7 +609,7 @@ H+=`<section id="ability"><h1>幻獸能力模擬</h1><div class="card">
 <button class="btn" id="abModeExc" onclick="abSetMode('exc')">排除</button>
 <button class="btn" onclick="abReset()">重置</button></div>
 <div class="abgrid" id="abGrid"><p class="note" style="padding:16px">載入中…</p></div><div class="ablegend"><span><i style="background:#c1272d"></i>攻擊</span><span><i style="background:#4e9a2f"></i>生命</span><span><i style="background:#d99a16"></i>防禦</span><span><i style="background:#8e44c9"></i>速度</span><span><i style="background:#1a6fd4"></i>特殊</span><span>黃線＝已選路徑</span></div>
-<p class="note">節點消耗為該節點升滿10級總和；換算 4藍=1紫、4紫=1橙。選終點自動選前置路徑，選起點扣除已解鎖前置，排除節點與其前置不計，其後節點仍選。</p>
+<p class="note">節點消耗為該節點升滿10級總和；換算 4藍=1紫、4紫=1橙。選終點自動選全部前置（左右兩邊都要），選起點只扣除起點與其前置，另一邊還沒解鎖的仍會算入；排除節點與其前置不計，其後節點仍選。</p>
 </div></section>`;
 // skill list
 const SKRANKS=[['S1. 勇者上位及以下',2],['S1. 英雄下位',3],['S2. 超凡下位',4],['S3. 聖域下位',5],['S4. 傳奇下位',6],['S5. 天使下位',7],['S6. 神裔下位',8],['S7. 神裔中位',9],['S8. 神裔上位',9]];
@@ -947,8 +947,8 @@ const AB_MAX_PAGE=15;function abRender(){if(abPage>=AB_MAX_PAGE)abPage=0;let tab
  let sel=abSelected(),g=AB.graphs[abType][abPage];
  let m=abNodes(),edges=[];
  Object.entries(m).forEach(([ns,p])=>{let n=+ns;(AB.edges[abType][n]||[]).forEach(x=>{if(m[x])edges.push([n,x,p,m[x]])})});
- let lines=edges.map(([n,x,p,q])=>{let x1=(p[1]+.5)*100,y1=(p[0]+.5)*56,x2=(q[1]+.5)*100,y2=(q[0]+.5)*56,my=(y1+y2)/2;
-  return `<path class="${sel.has(n)&&sel.has(x)?'on':''}" d="M${x1} ${y1} V${my} H${x2} V${y2}"/>`}).join('');
+ let lines=edges.map(([n,x,p,q])=>{let x1=(p[1]+.5)*100,y1=(p[0]+.5)*56,x2=(q[1]+.5)*100,y2=(q[0]+.5)*56;
+  return `<path class="${sel.has(n)&&(sel.has(x)||x==abStart)?'on':''}" d="M${x1} ${y1} L${x2} ${y2}"/>`}).join('');
  $('#abGrid').innerHTML=`<svg class="ablines" viewBox="0 0 700 ${g.length*56}" preserveAspectRatio="none">${lines}</svg>`+g.flatMap(row=>row.map(n=>{if(!n)return '<div class="abcell"></div>';let f=abFam(n);
   return `<div class="abcell"><div class="abnode f${f} ${n==19?'big':''} ${sel.has(n)?'sel':''} ${n==abStart?'start':''} ${n==abEnd?'end':''} ${abExc.has(n)?'exc':''}" onclick="abClick(${n})" title="節點${n}・${ABNAME[f]}"><img loading="lazy" decoding="async" src="${ABIMG[f]||ABIMG.other}" alt="">${n==abEnd?'<small>終</small>':n==abStart?'<small class="st">起</small>':''}</div></div>`})).join('');
  let w=[0,0,0];sel.forEach(n=>{let c=AB.costs[n]||[0,0,0];w=w.map((x,i)=>x+c[i])});
