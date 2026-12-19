@@ -1,8 +1,9 @@
-const CACHE='swordxstaff-tool-v3';
+const CACHE='swordxstaff-tool-v4';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
-  await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+  // 同網域還有個人頁面／星期五／貓戰，只清杖劍工具自己的舊快取
+  await Promise.all(keys.filter(k=>k.startsWith('swordxstaff-tool-')&&k!==CACHE).map(k=>caches.delete(k)));
   await clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
