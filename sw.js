@@ -1,4 +1,4 @@
-const CACHE='swordxstaff-tool-v2';
+const CACHE='swordxstaff-tool-v3';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -9,21 +9,24 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
   const sameOrigin=url.origin===self.location.origin;
-  // 網路優先：同源請求繞過 HTTP 快取向伺服器確認，
-  // 失敗（離線）才用快取，確保改版後重開就看到新版。
+  if(!sameOrigin)return;
+  // 版本化靜態檔（?v=）：快取優先，命中直接用，不向伺服器確認
+  const versioned=/\.(js|css|png|jpg|webp|svg)$/.test(url.pathname)&&url.search.includes('v=');
   e.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    if(versioned){
+      const hit=await cache.match(e.request);
+      if(hit)return hit;
+    }
     try{
-      const res=await fetch(e.request,{cache:sameOrigin?'no-cache':'default'});
-      if(sameOrigin&&res.ok){
-        const cache=await caches.open(CACHE);
-        cache.put(e.request,res.clone());
-      }
+      const res=await fetch(e.request);
+      if(res.ok)cache.put(e.request,res.clone());
       return res;
     }catch(err){
-      const hit=await caches.match(e.request,{ignoreSearch:true});
+      const hit=await cache.match(e.request,{ignoreSearch:true});
       if(hit)return hit;
       if(e.request.mode==='navigate'){
-        const index=await caches.match('index.html',{ignoreSearch:true})||await caches.match('./',{ignoreSearch:true});
+        const index=await cache.match('index.html',{ignoreSearch:true})||await cache.match('./',{ignoreSearch:true});
         if(index)return index;
       }
       throw err;
