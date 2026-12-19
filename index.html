@@ -576,7 +576,8 @@ H+=`<section id="ability"><h1>幻獸能力模擬</h1><div class="card">
 <p class="note">節點消耗為該節點升滿10級總和；換算 4藍=1紫、4紫=1橙。選終點自動選前置路徑，選起點扣除已解鎖前置，排除節點與其前置不計，其後節點仍選。</p>
 </div></section>`;
 // skill list
-const SKRANKS=[['S1. 勇者及以下',2],['S1. 英雄',3],['S2. 超凡',4],['S3. 聖域',5],['S4. 傳奇',6],['S5. 天使',7],['S6. 神裔',8],['S7. 半神',9]];
+const SKRANKS=[['S1. 勇者上位及以下',2],['S1. 英雄下位',3],['S2. 超凡下位',4],['S3. 聖域下位',5],['S4. 傳奇下位',6],['S5. 天使下位',7],['S6. 神裔下位',8],['S7. 神裔中位',9],['S8. 神裔上位',9]];
+const SKSTARS=[1,2,3,5,7,10];
 const SKBRANCH={'鬥士':['戰士','鬥士','狂戰士','征服者','破曉狂刃','瞬獄魔劍','星隕魔劍','煉獄魔刃','末日魔刃'],'騎士':['戰士','騎士','聖騎士','守護者','誓約聖騎','蒼穹聖騎','輝煌聖騎','神光天騎','救世天騎'],'術士':['法師','術士','魔導師','毀滅者','黯月魔導','爆裂魔導','虛空魔導','湮滅大師','終焉大師'],'賢者':['法師','賢者','祕術師','掌控者','奧法先知','真理賢王','全知賢王','命運織者','永恆智者']};
 H+=`<section id="skilllist"><h1>技能列表與轉職對比</h1><div class="card">
 <div class="sksel"><label>搜尋技能<input class="input" id="skSearch" type="search" placeholder="輸入技能名" oninput="renderSkills()"></label><label>角色位階<select class="select" id="skRank" onchange="renderSkills()">${SKRANKS.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select></label>
@@ -835,7 +836,7 @@ el.classList.add('open')}
 const SKFIXED235COEF=[0.24,0.57,1.2,2.8,6.6,15.96];
 function skFmtPct(v){let r=Math.floor(v*10+1e-9)/10;return (r%1?r.toFixed(1):r)+'%'}
 function skFmtFixed(v){v=Math.floor(v);if(v>=10000){let w=Math.floor(v/100)/100;return (w%1?w.toFixed(2).replace(/0$/,''):w)+'萬'}return ''+v}
-function openSkill(idx,qiArg){let x=skShown[idx];if(!x)return;let rank=SKRANKS[+$('#skRank').value][0];
+function openSkill(idx,qiArg,starArg){let x=skShown[idx];if(!x)return;let rank=SKRANKS[+$('#skRank').value][0];
 let defq=Math.max(0,SKQUAL.indexOf(x[3]));let qi=qiArg==null?defq:qiArg,lvRaw=parseInt($('#skLevel')?$('#skLevel').value:100),lv=Math.min(310,Math.max(1,isNaN(lvRaw)?100:lvRaw));
 function skRangeHtml(idx){let d=SKRANGE[idx];if(!d)return '';let dia=d[0],ox=d[1],oy=d[2];let map={};d[3].split(';').forEach(p=>{let a=p.split(',');map[a[0]+','+a[1]]=+a[2]});
 let cell=Math.max(7,Math.min(14,Math.floor(120/dia)));let half=Math.floor(dia/2);let cells='';
@@ -856,9 +857,9 @@ let sig=SKQUAL.map((v,q)=>rowsFor(q));let avail;
 if(sig.every(v=>v==sig[0]))avail=[defq];
 else{let lo=0;while(lo<5&&sig[lo]==sig[lo+1])lo++;let hi=5;while(hi>0&&sig[hi]==sig[hi-1])hi--;avail=[];for(let q=lo;q<=hi;q++)avail.push(q)}
 if(!avail.includes(qi))qi=avail.reduce((a,b)=>Math.abs(b-qi)<Math.abs(a-qi)?b:a,avail[0]);
-let rows=sig[qi];
+let star=Math.min(SKSTARS[qi],Math.max(0,starArg||0));let rows=sig[qi];
 let extra=[];if(x[6])extra.push('元素：'+x[6]);if(x[13]&&!/^[A-Za-z]+:/.test(x[13]))extra.push('被動加成：'+x[13]);
-$('#skCard').innerHTML=`<div class="skhead" style="background:${SKQBG[qi]}">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]}（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} - 等級 ${lv}</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">${skRangeHtml(D.skills.indexOf(x))}<div style="flex:1;min-width:0">${rows}</div></div><p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div><div class="petqbar">${avail.map(q=>`<button type="button" class="${q==qi?'on':''}" style="background:${SKQBG[q]}" onclick="openSkill(${idx},${q})">${SKQUAL[q]}</button>`).join('')}</div>`;
+$('#skCard').innerHTML=`<div class="skhead" style="background:${SKQBG[qi]}">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]} ${star}★（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} ${star}★ - 等級 ${lv}</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">${skRangeHtml(D.skills.indexOf(x))}<div style="flex:1;min-width:0">${rows}</div></div><p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div><div class="petqbar">${avail.map(q=>`<button type="button" class="${q==qi?'on':''}" style="background:${SKQBG[q]}" onclick="openSkill(${idx},${q},${star})">${SKQUAL[q]}</button>`).join('')}</div><div class="petqbar">${Array.from({length:SKSTARS[qi]+1},(_,st)=>`<button type="button" class="${st==star?'on':''}" style="background:#232830" onclick="openSkill(${idx},${qi},${st})">${st}★</button>`).join('')}</div>`;
 $('#skModal').classList.add('open')}
 function closeSkill(){$('#skModal').classList.remove('open')}
 
