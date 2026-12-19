@@ -830,7 +830,7 @@ return h}
 function skGloss(t){let d=SKGLOSS[t];if(!d)return;
 let el=document.getElementById('skGlossBox');if(el)el.style.zIndex=60;
 if(!el){el=document.createElement('div');el.id='skGlossBox';el.className='modal';el.style.zIndex=60;el.onclick=e=>{if(e.target==el)el.classList.remove('open')};document.body.appendChild(el)}
-el.innerHTML=`<div class="skcard"><div class="skhead" style="background:#232830;min-height:0"><div class="skname">${t}</div></div><div class="skbody"><p class="skdesc">${skDescHtml(d)}</p></div></div>`;
+el.innerHTML=`<div class="skcard"><div class="skhead" style="background:#232830;min-height:0;padding:8px 14px"><div class="skname">${t}</div></div><div class="skbody"><p class="skdesc">${skDescHtml(d)}</p></div></div>`;
 el.classList.add('open')}
 
 const SKFIXED235COEF=[0.24,0.57,1.2,2.8,6.6,15.96];
