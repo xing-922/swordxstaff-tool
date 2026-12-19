@@ -383,7 +383,43 @@ button{background:#1f6feb;color:#fff}
 .mapbar button,.sheet .cancel{background:#1c232e!important;color:var(--xh-text)!important}
 @media(max-width:760px){main{margin-left:0!important}}
 </style>
-</head><body>
+<style>/* popup-audit-final: all modals dark, bright text, fixed width, no overflow (must stay last) */
+.modal{align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+.modal>.skcard,.modal>.petskillcard{width:min(420px,94vw)!important;max-width:94vw!important;max-height:90dvh!important;overflow-y:auto!important;overflow-x:hidden!important;background:#161b22!important;color:#e6edf3!important;border-radius:12px!important;box-sizing:border-box!important;overflow-wrap:break-word}
+.modal>.petcard{width:min(560px,94vw)!important;max-width:94vw!important;max-height:90dvh!important;overflow-y:auto!important;overflow-x:hidden!important;background:#1b1e24!important;color:#e8eaed!important;box-sizing:border-box!important;overflow-wrap:break-word}
+.modal>.sheet{width:min(640px,94vw)!important;max-width:94vw!important;max-height:90dvh!important;overflow-y:auto!important;overflow-x:hidden!important;background:#1b1e24!important;color:#e8eaed!important;border-radius:14px!important;box-sizing:border-box!important;overflow-wrap:break-word}
+.petskillcard{background:#161b22!important;color:#e6edf3!important}
+.modal .skbody,.modal .skdesc,.modal .skrow,.modal .note,.modal p,.modal label,.modal h2,.modal h3{color:#e6edf3!important}
+.modal .note{color:#b6c0cc!important}
+.modal .skhead{color:#fff!important;box-sizing:border-box!important}
+.modal .skname,.modal .sksub{overflow-wrap:break-word}
+.modal .skrow{gap:12px!important}
+.modal .skrow>span{min-width:0!important}
+.modal .skrow>b{flex:none!important;text-align:right!important}
+.modal img{max-width:100%!important}
+.modal button{text-align:center!important;box-sizing:border-box!important}
+.modal input,.modal select,.modal textarea{background:#121317!important;color:#e8eaed!important;border:1px solid #3a404b!important;max-width:100%!important;box-sizing:border-box!important}
+.modal table{color:#e8eaed!important;width:100%!important}
+.modal td,.modal th{color:#e8eaed!important;border-bottom-color:#2a2e36!important}
+.modal tr:nth-child(even){background:#16181d!important}
+.modal .scrollbox{background:#161b22!important;border-color:#2a2e36!important;overflow-x:auto!important}
+.modal .scrollbox thead th{background:#1b1e24!important;color:#f2f4f7!important}
+.petqbar{flex-wrap:wrap!important}
+.petqbar button{color:#fff!important}
+.petqbar button.on{border-color:#fff!important;box-shadow:0 0 0 2px #fff inset!important}
+.paskillrow{flex-wrap:wrap!important}
+.paskilltile{flex:none!important;color:#e8eaed!important}
+[id^="paSkillDetail"]{color:#e6edf3!important}
+[id^="paSkillDetail"] .skcard{width:100%!important;max-width:100%!important;background:#161b22!important;color:#e6edf3!important;box-sizing:border-box!important}
+.petskilltile{color:#e8eaed!important}
+.petskillphase{color:#b6c0cc!important}
+.mapsheet{background:#171a20!important;color:#e8eaed!important;width:100%!important;max-width:100vw!important;box-sizing:border-box!important;overflow:hidden!important}
+.mapsheet .note,.mapsheet p{color:#c7cdd6!important}
+.sheet .open{color:#b6c0cc!important}
+.sheet .open b{color:#e8eaed!important}
+.sheet .cancel{background:#2a2e36!important;color:#e8eaed!important}
+.tlseason{overflow-wrap:break-word}
+</style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span><a class="dev-home" href="https://xing-922.github.io/">開發者主頁</a></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
