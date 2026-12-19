@@ -833,7 +833,10 @@ if(!el){el=document.createElement('div');el.id='skGlossBox';el.className='modal'
 el.innerHTML=`<div class="skcard"><div class="skhead" style="background:#232830;min-height:0;padding:8px 14px"><div class="skname">${t}</div></div><div class="skbody"><p class="skdesc">${skDescHtml(d)}</p></div></div>`;
 el.classList.add('open')}
 
-const SKFIXED235COEF=[0.24,0.57,1.2,2.8,6.6,15.96];
+// 星數(Rank1-34)固定傷害係數：level_prop_skill class2010 prop170/180/190-193 曲線/10000，每星遞增；235/236 用 class2050 曲線/10000
+const SKRANKSTART=[1,3,6,10,16,24];
+const SKFIXEDRANK=[0.6,0.8,0.95,1.1,1.25,1.5,1.8,2.1,2.4,2.8,3.2,3.6,4,4.4,4.8,5.5,6.2,6.9,7.6,8.3,9,9.7,10.4,11.4,12.4,13.4,14.4,15.4,16.4,17.4,18.4,19.4,20.4,21.4];
+const SKFIXED235RANK=[0.24,0.32,0.57,0.66,0.75,1.2,1.44,1.68,1.92,2.8,3.2,3.6,4,4.4,4.8,6.6,7.44,8.28,9.12,9.96,10.8,11.64,12.48,15.96,17.36,18.76,20.16,21.56,22.96,24.36,25.76,27.16,28.56,29.96];
 function skFmtPct(v){let r=Math.floor(v*10+1e-9)/10;return (r%1?r.toFixed(1):r)+'%'}
 function skFmtFixed(v){v=Math.floor(v);if(v>=10000){let w=Math.floor(v/100)/100;return (w%1?w.toFixed(2).replace(/0$/,''):w)+'萬'}return ''+v}
 function openSkill(idx,qiArg,starArg){let x=skShown[idx];if(!x)return;let rank=SKRANKS[+$('#skRank').value][0];
@@ -842,22 +845,22 @@ function skRangeHtml(idx){let d=SKRANGE[idx];if(!d)return '';let dia=d[0],ox=d[1
 let cell=Math.max(7,Math.min(14,Math.floor(120/dia)));let half=Math.floor(dia/2);let cells='';
 for(let y=half+oy;y>half-dia+oy;y--)for(let x=-half+ox;x<dia-half+ox;x++){let t=map[x+','+y]||0;let bg=['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542'][t]||'#2a2f3a';let bd=t==4?'box-shadow:inset 0 0 0 2px #fff;':'';cells+=`<div style="width:${cell}px;height:${cell}px;background:${bg};${bd}"></div>`}
 return `<div style="flex:none"><div style="display:grid;grid-template-columns:repeat(${dia},${cell}px);gap:1px">${cells}</div><div class="note" style="margin-top:4px">藍 施放範圍<br>紅 命中範圍<br>綠 落點<br>黃框 自身</div></div>`}
-let rowsFor=qi=>{let rows='';
+let rowsFor=(qi,st)=>{let rows='';let rnk=SKRANKSTART[qi]+Math.min(SKSTARS[qi],Math.max(0,st||0));
 if(x[7]!=null)rows+=`<div class="skrow"><span>冷卻時間</span><b>${x[7]}</b></div>`;
 if(Array.isArray(x[8]))rows+=x[8].map((r,ri)=>{if(r[2]==235||r[2]==236)return '';let scls=SKSHIELD_CLASS[x[0]];let pct=r[1]/100*((r[5]!=null&&SKCLASSCOEF[r[5]])?SKCLASSCOEF[r[5]][qi]:((r[2]>=221&&r[2]<=226&&scls)?SKSHIELD_COEF[scls][qi]:(SKCOEF[r[2]]?SKCOEF[r[2]][qi]:1)));
 let fx='';let tier=x[14]||1;let farr=SKFIXED[tier]&&SKFIXED[tier][qi];
 if(farr&&r[3]&&[170,180,190,191,192,193].includes(r[3])){let fi=r[3]==170?1:(r[3]==180?2:0);let fb=farr[fi][lv-1]||0;
-if(fb)fx='+'+skFmtFixed(fb*(SKCOEF[r[3]]?SKCOEF[r[3]][qi]:1)*((r[4]!=null?r[4]:r[1])/10000))}
+if(fb)fx='+'+skFmtFixed(fb*SKFIXEDRANK[rnk-1]*((r[4]!=null?r[4]:r[1])/10000))}
 let fr=x[8][ri+1];
 if((r[2]==231||r[2]==232)&&fr&&(fr[2]==235||fr[2]==236)){let curve=SKFIXED235[tier]&&SKFIXED235[tier][fr[2]==235?0:1];let fb=curve?curve[lv-1]||0:0;
-if(fb)fx='+'+skFmtFixed(fb*(fr[1]/10000)*SKFIXED235COEF[qi])}
+if(fb)fx='+'+skFmtFixed(fb*(fr[1]/10000)*SKFIXED235RANK[rnk-1])}
 return `<div class="skrow"><span>${r[0]}</span><b>${skFmtPct(pct)}${fx}</b></div>`}).join('');return rows};
 // 只顯示實際有的品階：開頭數值與下一品階相同的是不存在的低品階，結尾與上一品階相同的是不存在的高品階；全品階同值只留技能本身品階一顆。
-let sig=SKQUAL.map((v,q)=>rowsFor(q));let avail;
+let sig=SKQUAL.map((v,q)=>rowsFor(q,0));let avail;
 if(sig.every(v=>v==sig[0]))avail=[defq];
 else{let lo=0;while(lo<5&&sig[lo]==sig[lo+1])lo++;let hi=5;while(hi>0&&sig[hi]==sig[hi-1])hi--;avail=[];for(let q=lo;q<=hi;q++)avail.push(q)}
 if(!avail.includes(qi))qi=avail.reduce((a,b)=>Math.abs(b-qi)<Math.abs(a-qi)?b:a,avail[0]);
-let star=Math.min(SKSTARS[qi],Math.max(0,starArg||0));let rows=sig[qi];
+let star=Math.min(SKSTARS[qi],Math.max(0,starArg||0));let rows=rowsFor(qi,star);
 let extra=[];if(x[6])extra.push('元素：'+x[6]);if(x[13]&&!/^[A-Za-z]+:/.test(x[13]))extra.push('被動加成：'+x[13]);
 $('#skCard').innerHTML=`<div class="skhead" style="background:${SKQBG[qi]}">${skIcon(x,'skbig')}<div class="sktags"><span>${x[4]}</span><span>數值品階：${SKQUAL[qi]} ${star}★（技能品階：${x[3]}）</span></div><div class="skname">${x[0]}</div><div class="sksub">${rank} - ${x[2]}：${x[1]} - ${SKQUAL[qi]} ${star}★ - 等級 ${lv}</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">${skRangeHtml(D.skills.indexOf(x))}<div style="flex:1;min-width:0">${rows}</div></div><p class="skdesc">${skDescHtml(x[5])}</p>${extra.length?`<p class="note">${extra.join('｜')}</p>`:''}</div><div class="petqbar">${avail.map(q=>`<button type="button" class="${q==qi?'on':''}" style="background:${SKQBG[q]}" onclick="openSkill(${idx},${q},${star})">${SKQUAL[q]}</button>`).join('')}</div><div class="petqbar" style="flex-wrap:wrap">${Array.from({length:SKSTARS[qi]+1},(_,st)=>`<button type="button" class="${st==star?'on':''}" style="background:#232830;flex:0 1 40px;min-width:36px" onclick="openSkill(${idx},${qi},${st})">${st}★</button>`).join('')}</div>`;
 $('#skModal').classList.add('open')}
