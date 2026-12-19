@@ -189,6 +189,7 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .pettags{margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .pettags span{background:#2a2e36;color:#cfd6df;border-radius:99px;padding:2px 10px;font-size:13px}
 .petskillgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.petphasebar{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:8px}.petphasebtn{padding:6px 14px;border-radius:999px;border:1px solid #3a404b;background:#1b1e24;color:#cfd3da;font-size:14px}.petphasebtn.on{background:#2563eb;color:#fff;border-color:#2563eb}.petcard{position:relative}
 .petskilltile{background:#232830;border:1px solid #343a45;border-radius:14px;padding:14px 10px 12px;text-align:center;cursor:pointer;color:#e8eaed;font:inherit}
 .petskilltile:active{background:#2b313c}
 .petskillimg{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 8px}
@@ -483,12 +484,13 @@ function applyPetIcons(){let D=window.PETDEX_ICONS;if(!D)return;document.querySe
 function filterPetDex(btn,t){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==btn));document.querySelectorAll('.petitem').forEach(c=>c.style.display=(t=='全部'||c.dataset.type==t)?'':'none')}
 function petModal(id){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.className='modal';el.onclick=e=>{if(e.target==el)closePetModal(el)};document.body.appendChild(el)}return el}
 function closePetModal(el){if(!el.classList.contains('open'))return;el.classList.remove('open');if(typeof paLock=='function')paLock(0)}
+function setPetPhase(k,ph){window._petPhase=window._petPhase||{};window._petPhase[k]=ph;openPet(k)}
 function openPet(k){let d=document.getElementById('petDetail'+k);if(!d)return;
 let render=()=>{let D=window.PETDEX_ICONS||{pets:{},skills:{},meta:[]};let m=D.meta[k]||{skills:[]};
 let clone=d.cloneNode(true);clone.querySelectorAll('img').forEach(x=>x.remove());
 let h=clone.querySelector('h2');let tags=h?[...h.querySelectorAll('.tag')].map(x=>x.textContent.trim()):[];
 let name=m.name?m.name:(h?h.textContent.replace(/\s*(輸出型|守護型|輔助型|奇蹟|傳說|史詩)\s*/g,' ').trim():'幻獸');
-let petSrc=D.pets[m.adultIcon]||D.pets[m.youngIcon]||'';
+window._petPhase=window._petPhase||{};let phase=window._petPhase[k]||'成年期';let petSrc=(phase=='幼年期'?(D.pets[m.youngIcon]||D.pets[m.adultIcon]):(D.pets[m.adultIcon]||D.pets[m.youngIcon]))||'';
 let used=new Set();let skills=[];let kind='';
 [...clone.children].forEach(node=>{if(node.tagName=='H3'){kind=node.textContent.includes('實體化')?'實體化':'支援';return}
 if(node.tagName!='P')return;let b=node.querySelector('b');if(!b)return;
@@ -500,9 +502,9 @@ let body=node.cloneNode(true);let bb=body.querySelector('b');if(bb)bb.remove();
 let html=body.innerHTML.replace(/^\s*（(幼年期|成年期)）\s*<br\s*\/?>/,'').replace(/^\s*<br\s*\/?>/,'').trim();
 skills.push({kind:kind||'支援',name:sname,phase:phase,icon:icon,html:html})});
 window._petSkills=window._petSkills||{};window._petSkills[k]={name:name,tags:tags,skills:skills};
-let tiles=skills.map((sk,i)=>`<button type="button" class="petskilltile" onclick="openPetSkill(${k},${i})">${sk.icon?`<img class="petskillimg" src="${sk.icon}" alt="">`:''}<span class="petskillkind${sk.kind=='實體化'?' entity':''}">${sk.kind}</span><div class="petskillname">${sk.name}</div>${sk.phase?`<div class="petskillphase">${sk.phase}</div>`:''}</button>`).join('');
+let tiles=skills.map((sk,i)=>[sk,i]).filter(([sk])=>!sk.phase||sk.phase==phase).map(([sk,i])=>`<button type="button" class="petskilltile" onclick="openPetSkill(${k},${i})">${sk.icon?`<img class="petskillimg" src="${sk.icon}" alt="">`:''}<span class="petskillkind${sk.kind=='實體化'?' entity':''}">${sk.kind}</span><div class="petskillname">${sk.name}</div>${sk.phase?`<div class="petskillphase">${sk.phase}</div>`:''}</button>`).join('');
 let el=petModal('petModal');
-el.innerHTML=`<div class="petcard"><div class="pethead">${petSrc?`<img class="petbig" src="${petSrc}" alt="">`:''}<div class="petname">${name}</div><div class="pettags">${tags.map(t=>`<span>${t}</span>`).join('')}</div></div><div class="petskillgrid">${tiles}</div></div>`;
+el.innerHTML=`<div class="petcard"><div class="petphasebar"><button type="button" class="petphasebtn${phase=='幼年期'?' on':''}" onclick="setPetPhase(${k},'幼年期')">幼年</button><button type="button" class="petphasebtn${phase=='成年期'?' on':''}" onclick="setPetPhase(${k},'成年期')">成年</button></div><div class="pethead">${petSrc?`<img class="petbig" src="${petSrc}" alt="">`:''}<div class="petname">${name}</div><div class="pettags">${tags.map(t=>`<span>${t}</span>`).join('')}</div></div><div class="petskillgrid">${tiles}</div></div>`;
 if(!el.classList.contains('open')){el.classList.add('open');if(typeof paLock=='function')paLock(1)}};
 if(window.PETDEX_ICONS)render();else loadJS('petdex-icons.js?v=202612180745').then(()=>{applyPetIcons();render()}).catch(render)}
 const PETQ=['藍','紫','橙','金','紅','彩'];
