@@ -1051,8 +1051,8 @@ let pts=Object.keys(cells).map(kk=>kk.split(',').map(Number));if(!pts.length)ret
 let minX=Math.min(0,...pts.map(p=>p[0])),maxX=Math.max(0,...pts.map(p=>p[0])),minY=Math.min(0,...pts.map(p=>p[1])),maxY=Math.max(0,...pts.map(p=>p[1]));
 let w=maxX-minX+1,h=maxY-minY+1,cell=Math.max(3,Math.min(14,Math.floor(120/Math.max(w,h)))),out='';
 let has=t=>Object.values(cells).includes(t);
-for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=(x||y)?(cells[x+','+y]||0):4;let bg=['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542','#e0483e','#9b59d0','#f08c2e'][t];out+='<div style="width:'+cell+'px;height:'+cell+'px;background:'+bg+(t==4?';box-shadow:inset 0 0 0 2px #fff':t==5?';box-shadow:inset 0 0 0 2px #ff5fd2':'')+'"></div>'}
-let legend=[has(1)?'藍 施放範圍':'',(has(3)||has(5))?'紅 命中範圍':'',has(2)?'綠 落點':'',has(6)?'紫 目標地塊':'',has(7)?'橙 召喚位置':'',has(5)?'粉框 範例目標':'','黃 自身'].filter(Boolean).join('<br>');
+for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=(x||y)?(cells[x+','+y]||0):4;let bg=['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542','#e0483e','#e0483e','#e0483e'][t];out+='<div style="width:'+cell+'px;height:'+cell+'px;background:'+bg+(t==4?';box-shadow:inset 0 0 0 2px #fff':'')+'"></div>'}
+let legend=[has(1)?'藍 施放範圍':'',(has(3)||has(5)||has(6))?'紅 命中範圍':'',has(2)?'綠 落點':'',has(7)?'紅 召喚位置':'','黃 自身'].filter(Boolean).join('<br>');
 return '<div style="flex:none"><div style="display:grid;grid-template-columns:repeat('+w+','+cell+'px);gap:1px">'+out+'</div><div class="note" style="margin-top:4px">'+legend+'</div></div>'}
 function paSkillEnsure(){let el=document.getElementById('paModalSkill');if(el)return el;
 el=document.createElement('div');el.className='modal';el.id='paModalSkill';el.style.display='none';
