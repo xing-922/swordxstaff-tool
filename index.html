@@ -1024,7 +1024,12 @@ let frontRect=(w,dep,oy)=>{for(let y=1;y<=dep;y++)for(let x=-Math.floor((w-1)/2)
 let frontM=d.match(/(?:身前|前方|沿路)(\d+)[×x](\d+)/);
 let landFront=d.match(/(?:跳落|傳送)至自身(\d+)格(?:範圍內|內)?[^。]*任意空地/);
 let selFront=d.match(/自身(\d+)格範圍內(?:選擇|選取)[^。]*地塊/);
-if(frontM&&landFront){let lr=+landFront[1];dia(lr,1);frontRect(+frontM[1],+frontM[2],lr);cells['0,'+lr]=2}
+let summonPos={'喚靈：石酋':[[0,2]],'喚靈：樹精':[[0,-1]],'喚靈：炎狼':[[-2,1],[2,1]],'喚靈：水妖':[[0,-2]],'喚靈：岩帝':[[0,2]],'幻影分身':[[0,2]],'喚靈：海皇':[[-2,0]],'喚靈：暗影':[[2,0]],'喚靈：炎龍':[[0,1]],'喚靈：花仙':[[0,-1]],'爆裂之靈':[[-1,2],[1,2]]};
+if(summonPos[k[0]])summonPos[k[0]].forEach(([x,y])=>put(x,y,7));
+else if(/在(?:身前|前方)召喚/.test(d))put(0,1,7);
+else if(/在身後召喚/.test(d))put(0,-1,7);
+else if(/在身側召喚/.test(d))put(1,0,7);
+else if(frontM&&landFront){let lr=+landFront[1];dia(lr,1);frontRect(+frontM[1],+frontM[2],lr);cells['0,'+lr]=2}
 else if(frontM&&selFront){let cr=+selFront[1];dia(cr,1);frontRect(+frontM[1],+frontM[2],0);cells['0,'+cr]=6}
 else if(frontM){frontRect(+frontM[1],+frontM[2],0)}
 else if(m=d.match(/自身(\d+)至(\d+)格/)){let a=+m[1],b=+m[2];for(let y=-b;y<=b;y++)for(let x=-b;x<=b;x++){let dist=Math.abs(x)+Math.abs(y);if(dist>=a&&dist<=b)put(x,y,1)}cells['0,'+b]=5}
