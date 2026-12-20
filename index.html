@@ -445,7 +445,23 @@ button{background:#1f6feb;color:#fff}
 #paSkillTermModal{position:static!important;inset:auto;background:transparent!important;width:min(420px,94vw);flex:none;align-items:stretch;justify-content:center}
 #paSkillTermModal>.skcard{width:100%!important}
 .paskillterm{color:#e8913a;text-decoration:underline;cursor:pointer}
-</style></head><body>
+</style><style id="pa-skill-popup-final">
+#paModalSkill{gap:4px!important;padding:10px!important}
+#paModalSkill>.skcard,#paSkillTermModal>.skcard{width:min(420px,94vw)!important;border-radius:18px!important;border:1px solid #3a4556!important;background:linear-gradient(165deg,#1d242f,#13171e)!important;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)!important;overflow:hidden!important}
+#paModalSkill .skhead{background:linear-gradient(135deg,#3b4a63,#232d3f 60%,#1b2331)!important;padding:14px 16px!important;min-height:0!important;border-bottom:1px solid rgba(255,184,77,.25)!important}
+#paModalSkill .skname{font-size:24px!important;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+#paModalSkill .sksub{color:#c3cedd!important;margin-top:2px}
+#paModalSkill .skbody{background:transparent!important;padding:13px 16px 15px!important}
+#paModalSkill .skdesc{line-height:1.65!important;margin:8px 0 0!important}
+#paModalSkill .skrow{padding:5px 0!important;border-bottom:1px solid rgba(255,255,255,.05)}
+#paSkillTermModal{width:min(420px,94vw)!important}
+#paSkillTermCard .skhead{background:linear-gradient(135deg,#2c3647,#1d2532)!important;padding:10px 16px!important;min-height:0!important}
+#paSkillTermCard .skname{font-size:18px!important;text-align:left!important}
+#paSkillTermCard .skbody{padding:11px 16px 13px!important}
+#paSkillTermCard .skdesc{margin:0!important}
+.paskillterm,.skterm{color:#ffb35c!important}
+</style>
+</head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span><a class="dev-home" href="https://xing-922.github.io/">開發者主頁</a></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
 <script>
