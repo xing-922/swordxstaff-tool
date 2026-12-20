@@ -1089,7 +1089,7 @@ function openPaSkill(idx,i,lvArg){let k=paSkillCur&&paSkillCur.idx==idx?paSkillC
 let paLv=lvArg||paStageLevel(k[7]);let paFx=paFixedSuffix(k,k[7],paLv);
 let rows='';if(k[3]!=null)rows+='<div class="skrow"><span>冷卻時間</span><b>'+k[3]+'</b></div>';
 if(k[4])rows+=k[4].split('／').map(v=>{let mm=v.trim().match(/^(.*?)\s+([\d.,+%萬]+)$/);return mm?'<div class="skrow"><span>'+mm[1]+'</span><b>'+mm[2].replace(/([\d.]+)%/g,(a,n)=>{let r=Math.floor(parseFloat(n)*10+1e-9)/10;return (r%1?r.toFixed(1):r)+'%'})+(paFx[mm[1]]||'')+'</b></div>':'<div class="skrow"><span>'+v.trim()+'</span></div>'}).join('');
-rows+='<div class="skrow"><span>夥伴等級</span><b><input type="number" min="1" max="400" value="'+paLv+'" style="width:72px" onchange="openPaSkill('+idx+','+i+',Math.min(400,Math.max(1,+this.value||1)))"></b></div>';
+rows+='<div class="skrow"><span>角色等級</span><b><input type="number" min="1" max="400" value="'+paLv+'" style="width:72px" onchange="openPaSkill('+idx+','+i+',Math.min(400,Math.max(1,+this.value||1)))"></b></div>';
 let dc=document.getElementById('paSkillDetailCard');dc.innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b)"><img class="skbig" data-paskill-icon="'+PAID[idx]+':'+i+':'+(k[5]||'')+'" alt="" style="object-fit:contain;background:#0003"><div class="sktags"><span>'+k[1]+'</span></div><div class="skname">'+k[0]+'</div><div class="sksub">'+D.partners[idx][1]+'</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">'+paRangeHtml(k)+'<div style="flex:1;min-width:0">'+rows+'</div></div><p class="skdesc">'+paDescHtml(k[2])+'</p></div>';
 document.getElementById('paSkillTermModal').style.display='none';
 if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
