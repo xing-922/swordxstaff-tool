@@ -964,12 +964,11 @@ function skFmtFixed(v){v=Math.floor(v);if(v>=10000){let w=Math.floor(v/100)/100;
 function openSkill(idx,qiArg,starArg){let x=skShown[idx];if(!x)return;let _tn=parseInt(x[2])||2;let rank=(SKRANKS.find(r=>r[1]==_tn)||SKRANKS[0])[0];
 let defq=Math.max(0,SKQUAL.indexOf(x[3]));let qi=qiArg==null?defq:qiArg,lvRaw=parseInt($('#skLevel')?$('#skLevel').value:100),lv=Math.min(310,Math.max(1,isNaN(lvRaw)?100:lvRaw));
 function skRangeHtml(idx){let d=SKRANGE[idx];if(!d)return '';let dia=d[0],ox=d[1],oy=d[2];let map={};d[3].split(';').forEach(p=>{let a=p.split(',');map[a[0]+','+a[1]]=+a[2]});
-let pts=Object.keys(map).map(k=>k.split(',').map(Number));let half=Math.floor(dia/2);
-let minX=Math.min(-half+ox,...pts.map(q=>q[0])),maxX=Math.max(dia-half+ox-1,...pts.map(q=>q[0])),minY=Math.min(half-dia+oy+1,...pts.map(q=>q[1])),maxY=Math.max(half+oy,...pts.map(q=>q[1]));
-let w=maxX-minX+1,h=maxY-minY+1,cell=Math.max(4,Math.min(14,Math.floor(120/Math.max(w,h)))),cells='';
-for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=map[x+','+y]||0;let bg=['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542'][t]||'#2a2f3a';let bd=t==4?'box-shadow:inset 0 0 0 2px #fff;':'';cells+=`<div style="width:${cell}px;height:${cell}px;background:${bg};${bd}"></div>`}
+// 像遊戲預覽：固定 17×17 大格底圖，自身在正中，技能範圍畫在中間
+let dia2=17,half=8,cell=7,cells='';
+for(let y=half;y>=-half;y--)for(let x=-half;x<=half;x++){let t=map[x+','+y]||0;let bg=t?(['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542'][t]||'#2a2f3a'):(((x+y)%2==0)?'#2e333f':'#262b35');let bd=t==4?'box-shadow:inset 0 0 0 2px #fff;':'';cells+=`<div style="width:${cell}px;height:${cell}px;background:${bg};${bd}"></div>`}
 let has=t=>Object.values(map).includes(t);let legend=[has(1)?'藍 施放範圍':'',has(3)?'紅 命中範圍':'',has(2)?'綠 落點':'',has(4)?'黃 自身':''].filter(Boolean).join('<br>');
-return `<div style="flex:none"><div style="display:grid;grid-template-columns:repeat(${w},${cell}px);gap:1px">${cells}</div><div class="note" style="margin-top:4px">${legend}</div></div>`}
+return `<div style="flex:none"><div style="display:grid;grid-template-columns:repeat(${dia2},${cell}px);gap:1px;padding:3px;background:#1c2027;border:1px solid #ffffff33;border-radius:6px;width:max-content">${cells}</div><div class="note" style="margin-top:4px">${legend}</div></div>`}
 let rowsFor=(qi,st)=>{let rows='';let rnk=SKRANKSTART[qi]+Math.min(SKSTARS[qi],Math.max(0,st||0));
 if(x[7]!=null)rows+=`<div class="skrow"><span>冷卻時間</span><b>${x[7]}</b></div>`;
 if(Array.isArray(x[8]))rows+=x[8].map((r,ri)=>{if(r[2]==235||r[2]==236)return '';if(SKPOINTBASE[x[0]]){let pv=SKPOINTBASE[x[0]][lv-1]*SKRANKCURVE.fB[rnk-1]*(r[1]/10000);return `<div class="skrow"><span>${r[0]}</span><b>${pv<0?'-':''}${fmt(Math.trunc(Math.abs(pv)))}點</b></div>`}let scls=SKSHIELD_CLASS[x[0]];let pct=r[1]/100*skSummonFactor(SKSUMMON_SKILL_GROUP[x[0]],r[2],qi)*((r[5]!=null&&SKRANKCURVE[r[5]])?SKRANKCURVE[r[5]][rnk-1]:((r[5]!=null&&SKCLASSCOEF[r[5]])?SKCLASSCOEF[r[5]][qi]:((r[2]>=221&&r[2]<=226&&scls)?SKSHIELD_COEF[scls][qi]:(SKCOEF[r[2]]?SKCOEF[r[2]][qi]:1))));
@@ -1054,13 +1053,13 @@ else{
  else if(around)dia(+around[1],3);
  else if(/場上所有/.test(d))return '<div style="flex:none"><div class="note">範圍：全場</div></div>';
 }
-let pts=Object.keys(cells).map(kk=>kk.split(',').map(Number));if(!pts.length)return '';
-let minX=Math.min(0,...pts.map(p=>p[0])),maxX=Math.max(0,...pts.map(p=>p[0])),minY=Math.min(0,...pts.map(p=>p[1])),maxY=Math.max(0,...pts.map(p=>p[1]));
-let w=maxX-minX+1,h=maxY-minY+1,cell=Math.max(3,Math.min(14,Math.floor(120/Math.max(w,h)))),out='';
+if(!Object.keys(cells).length)return '';
+// 像遊戲預覽：固定 17×17 大格底圖，自身在正中，技能範圍畫在中間
+let dia2=17,half=8,cell=7,out='';
 let has=t=>Object.values(cells).includes(t);
-for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=(x||y)?(cells[x+','+y]||0):4;let bg=['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542','#e0483e','#e0483e','#e0483e'][t];out+='<div style="width:'+cell+'px;height:'+cell+'px;background:'+bg+(t==4?';box-shadow:inset 0 0 0 2px #fff':'')+'"></div>'}
+for(let y=half;y>=-half;y--)for(let x=-half;x<=half;x++){let t=(x||y)?(cells[x+','+y]||0):4;let bg=t?['#2a2f3a','#3b6fd4','#2fbf71','#e0483e','#f5c542','#e0483e','#e0483e','#e0483e'][t]:(((x+y)%2==0)?'#2e333f':'#262b35');out+='<div style="width:'+cell+'px;height:'+cell+'px;background:'+bg+(t==4?';box-shadow:inset 0 0 0 2px #fff':'')+'"></div>'}
 let legend=[has(1)?'藍 施放範圍':'',(has(3)||has(5)||has(6))?'紅 命中範圍':'',has(2)?'綠 落點':'',has(7)?'紅 召喚位置':'','黃 自身'].filter(Boolean).join('<br>');
-return '<div style="flex:none"><div style="display:grid;grid-template-columns:repeat('+w+','+cell+'px);gap:1px">'+out+'</div><div class="note" style="margin-top:4px">'+legend+'</div></div>'}
+return '<div style="flex:none"><div style="display:grid;grid-template-columns:repeat('+dia2+','+cell+'px);gap:1px;padding:3px;background:#1c2027;border:1px solid #ffffff33;border-radius:6px;width:max-content">'+out+'</div><div class="note" style="margin-top:4px">'+legend+'</div></div>'}
 function paSkillEnsure(){let el=document.getElementById('paModalSkill');if(el)return el;
 el=document.createElement('div');el.className='modal';el.id='paModalSkill';el.style.display='none';
 el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="modal" id="paSkillDetailModal" style="display:none"><div class="skcard" id="paSkillDetailCard"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div></div>';
