@@ -481,6 +481,16 @@ h1{letter-spacing:.02em}h2,h3{letter-spacing:.01em}
 .tabs button,.seg button{border-radius:999px!important;font-weight:700!important}
 .badge{border-radius:999px!important;padding:2px 10px!important;font-weight:700!important}
 .skcol .skgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.skcol .skitem{width:auto!important;min-width:0}.skcol .skimg{width:52px!important;height:52px!important}.tabs button,.abtab,.mapsheethead .tabs button{border-radius:0!important}.tabs button.on,.abtab.on,.mapsheethead .tabs button.on{border-bottom:3px solid #4da3ff!important}</style>
+<style>/* partner skill layers: detail stacked over list, gloss below detail */
+#paSkillDetailModal{position:fixed!important;inset:0;z-index:80;background:rgba(0,0,0,.55)!important;display:none;flex-direction:column;align-items:center!important;justify-content:safe center!important;gap:6px;padding:12px 10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+#paSkillDetailModal>.skcard{width:min(420px,94vw)!important;flex:none;border-radius:24px!important;border:1.5px solid #46536a!important;background:linear-gradient(165deg,#1c232e,#13171e)!important;box-shadow:0 18px 44px rgba(0,0,0,.65)!important;overflow:hidden!important;max-height:none!important}
+#paSkillDetailModal .skhead{background:linear-gradient(135deg,#3b4a63,#232d3f)!important;padding:14px 16px!important;min-height:0!important}
+#paSkillDetailModal .skname{font-size:26px!important;font-weight:900!important;color:#fff!important}
+#paSkillDetailModal .skbody{background:#141a21!important;padding:14px 18px 16px!important;color:#f2ede6!important}
+#paSkillDetailModal .skdesc{line-height:1.65!important;color:#f2ede6!important}
+#paSkillDetailModal #paSkillTermModal{position:static!important;background:transparent!important;width:min(420px,94vw)!important;flex:none;align-items:stretch;justify-content:center}
+#paSkillDetailModal #paSkillTermModal>.skcard{width:100%!important;border-radius:20px!important;border:1.5px solid #46536a!important;background:linear-gradient(165deg,#202833,#161c25)!important;box-shadow:0 14px 36px rgba(0,0,0,.6)!important;overflow:hidden!important;max-height:none!important}
+</style>
 </head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span><a class="dev-home" href="https://xing-922.github.io/">開發者主頁</a></header>
 <nav id="nav" class="nav list"></nav><main id="main"></main>
@@ -1008,12 +1018,13 @@ for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=(x||y)?(cells[x+','
 return '<div style="flex:none"><div style="display:grid;grid-template-columns:repeat('+w+','+cell+'px);gap:1px">'+out+'</div><div class="note" style="margin-top:4px">藍 施放範圍<br>紅 命中範圍<br>綠 落點<br>黃框 自身</div></div>'}
 function paSkillEnsure(){let el=document.getElementById('paModalSkill');if(el)return el;
 el=document.createElement('div');el.className='modal';el.id='paModalSkill';el.style.display='none';
-el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="skcard" id="paSkillDetailCard" style="display:none"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div>';
-el.onclick=e=>{if(e.target!=el)return;let t=document.getElementById('paSkillTermModal'),d=document.getElementById('paSkillDetailCard');if(t.style.display=='flex')t.style.display='none';else if(d.style.display!='none')d.style.display='none';else closePa(el)};
+el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="modal" id="paSkillDetailModal" style="display:none"><div class="skcard" id="paSkillDetailCard"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div></div>';
+el.onclick=e=>{if(e.target==el)closePa(el)};
+el.querySelector('#paSkillDetailModal').onclick=e=>{let dm=e.currentTarget;if(e.target!=dm)return;let t=document.getElementById('paSkillTermModal');if(t.style.display=='flex')t.style.display='none';else dm.style.display='none'};
 document.body.appendChild(el);return el}
 function paSkillTerm(t){let d=PASKILLGLOSS[t]||SKGLOSS[t];if(!d)return;paSkillEnsure();
 document.getElementById('paSkillTermCard').innerHTML='<div class="skhead" style="background:#232830;min-height:0;padding:8px 14px"><div class="skname" style="font-size:18px">'+t+'</div></div><div class="skbody"><p class="skdesc">'+paDescHtml(d)+'</p></div>';
-document.getElementById('paSkillTermModal').style.display='flex'}
+let tm=document.getElementById('paSkillTermModal');tm.style.display='flex';setTimeout(()=>tm.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
 function paSkillIconsFill(){let D=window.PASKILLICON||{},D2=window.PASKILLICON2||{};document.querySelectorAll('img[data-paskill-icon]').forEach(im=>{let [pid,i,sid]=im.dataset.paskillIcon.split(':');let src=(sid&&D2[sid])||(D[pid]||[])[+i]||null;if(src&&im.src!=src)im.src=src})}
 let paSkillIconPromise=null;
 function paLoadSkillIcons(){if(window.PASKILLICON){paSkillIconsFill();return}if(!paSkillIconPromise)paSkillIconPromise=loadJS('partner-skill-icons.js?v=202612201437').then(paSkillIconsFill).catch(()=>{})}
@@ -1030,7 +1041,7 @@ function openPaSkillList(idx,stageIdx){
  let pid=PAID[idx],el=paSkillEnsure();
  if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
  document.getElementById('paSkillTermModal').style.display='none';
- document.getElementById('paSkillDetailCard').style.display='none';
+ document.getElementById('paSkillDetailModal').style.display='none';
  if(pid==10906){
   paSkillCur={idx:idx,stage:0,list:[]};
   document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody"><p class="skdesc">官方技能欄為空，此夥伴沒有技能。（台服與陸服檔案皆無技能）</p></div>';
@@ -1051,9 +1062,10 @@ function openPaSkill(idx,i){let k=paSkillCur&&paSkillCur.idx==idx?paSkillCur.lis
 let rows='';if(k[3]!=null)rows+='<div class="skrow"><span>冷卻時間</span><b>'+k[3]+'</b></div>';
 if(k[4])rows+=k[4].split('／').map(v=>{let mm=v.trim().match(/^(.*?)\s+([\d.,+%萬]+)$/);return mm?'<div class="skrow"><span>'+mm[1]+'</span><b>'+mm[2]+'</b></div>':'<div class="skrow"><span>'+v.trim()+'</span></div>'}).join('');
 let dc=document.getElementById('paSkillDetailCard');dc.innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b)"><img class="skbig" data-paskill-icon="'+PAID[idx]+':'+i+':'+(k[5]||'')+'" alt="" style="object-fit:contain;background:#0003"><div class="sktags"><span>'+k[1]+'</span></div><div class="skname">'+k[0]+'</div><div class="sksub">'+D.partners[idx][1]+'</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">'+paRangeHtml(k)+'<div style="flex:1;min-width:0">'+rows+'</div></div><p class="skdesc">'+paDescHtml(k[2])+'</p></div>';
-document.getElementById('paSkillTermModal').style.display='none';dc.style.display='';
+document.getElementById('paSkillTermModal').style.display='none';
 if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
-paLoadSkillIcons();setTimeout(()=>dc.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+let dm=document.getElementById('paSkillDetailModal');dm.style.display='flex';dm.scrollTop=0;
+paLoadSkillIcons()}
 function openPa(id){document.getElementById(id).style.display='flex';paLock(1)}function closePa(el){el.style.display='none';paLock(0)}
 function paSim(idx){let o=+document.getElementById('paO'+idx).value||0,pu=+document.getElementById('paP'+idx).value||0,b=+document.getElementById('paB'+idx).value||0;let exp=o*3000+pu*1000+b*200;let curve=PASTAR.includes(PAID[idx])?PAEXP.starGod||PAEXP.normal.map(x=>x*3):PAEXP.normal;let lv=1;curve.forEach((t,i)=>{if(exp>=t)lv=i+1});let next=lv<100?curve[lv]-exp:0;let cur=curve[lv-1],nxt=lv<100?curve[lv]:cur,pct=lv<100?Math.min(100,(exp-cur)/(nxt-cur)*100):100;document.getElementById('paSimOut'+idx).innerHTML=`<div style="font-size:20px;font-weight:800">${lv}級</div><div>${exp.toLocaleString()} / ${lv<100?nxt.toLocaleString():'滿級'}</div><div style="height:10px;background:#232830;border-radius:6px;overflow:hidden;margin:6px 0"><div style="height:100%;width:${pct}%;background:#1f6feb"></div></div><p>${paAttrText(idx,lv)}</p>`+(lv<100?'':'已滿級')}
 function paGold(x){return (x[3]||'').includes('+42%')||(x[3]||'').split('／').length>=8}
