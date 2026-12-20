@@ -432,9 +432,9 @@ button{background:#1f6feb;color:#fff}
 .sheet .cancel{background:#2a2e36!important;color:#e8eaed!important}
 .tlseason{overflow-wrap:break-word}
 /* partner skill big tiles + popup; uniform icon sizes per page */
-.paskillrow{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.paskillrow{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .paskilltile{width:auto!important;padding:6px 2px;background:#1c232e;border:1px solid #2a2e36;border-radius:12px}
-.paskilltile img{width:76px!important;height:76px!important;max-width:100%;object-fit:contain;margin:0 auto 4px;background:transparent}
+.paskilltile img{width:60px!important;height:60px!important;max-width:100%;object-fit:contain;margin:0 auto 4px;background:transparent}
 .paskilltile span{display:block;font-size:13px;line-height:1.3;overflow-wrap:break-word}
 .skimg{width:52px!important;height:52px!important;object-fit:contain!important}
 .petskillimg{width:76px!important;height:76px!important;object-fit:contain!important}
@@ -1008,8 +1008,8 @@ for(let y=maxY;y>=minY;y--)for(let x=minX;x<=maxX;x++){let t=(x||y)?(cells[x+','
 return '<div style="flex:none"><div style="display:grid;grid-template-columns:repeat('+w+','+cell+'px);gap:1px">'+out+'</div><div class="note" style="margin-top:4px">藍 施放範圍<br>紅 命中範圍<br>綠 落點<br>黃框 自身</div></div>'}
 function paSkillEnsure(){let el=document.getElementById('paModalSkill');if(el)return el;
 el=document.createElement('div');el.className='modal';el.id='paModalSkill';el.style.display='none';
-el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div>';
-el.onclick=e=>{if(e.target!=el)return;let t=document.getElementById('paSkillTermModal');if(t.style.display=='flex')t.style.display='none';else closePa(el)};
+el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="skcard" id="paSkillDetailCard" style="display:none"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div>';
+el.onclick=e=>{if(e.target!=el)return;let t=document.getElementById('paSkillTermModal'),d=document.getElementById('paSkillDetailCard');if(t.style.display=='flex')t.style.display='none';else if(d.style.display!='none')d.style.display='none';else closePa(el)};
 document.body.appendChild(el);return el}
 function paSkillTerm(t){let d=PASKILLGLOSS[t]||SKGLOSS[t];if(!d)return;paSkillEnsure();
 document.getElementById('paSkillTermCard').innerHTML='<div class="skhead" style="background:#232830;min-height:0;padding:8px 14px"><div class="skname" style="font-size:18px">'+t+'</div></div><div class="skbody"><p class="skdesc">'+paDescHtml(d)+'</p></div>';
@@ -1019,16 +1019,16 @@ let paSkillIconPromise=null;
 function paLoadSkillIcons(){if(window.PASKILLICON){paSkillIconsFill();return}if(!paSkillIconPromise)paSkillIconPromise=loadJS('partner-skill-icons.js?v=202612201422').then(paSkillIconsFill).catch(()=>{})}
 function openPaSkillList(idx){let list=PASKILL[PAID[idx]]||[];if(!list.length)return;let el=paSkillEnsure();
 document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody"><div class="paskillrow" style="flex-wrap:wrap">'+list.map((k,i)=>'<button type="button" class="paskilltile" onclick="openPaSkill('+idx+','+i+')"><img data-paskill-icon="'+PAID[idx]+':'+i+'" alt=""><span>'+k[0]+'</span></button>').join('')+'</div></div>';
-document.getElementById('paSkillTermModal').style.display='none';
+document.getElementById('paSkillTermModal').style.display='none';document.getElementById('paSkillDetailCard').style.display='none';
 if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
 paLoadSkillIcons()}
 function openPaSkill(idx,i){let k=(PASKILL[PAID[idx]]||[])[i];if(!k)return;let el=paSkillEnsure();
 let rows='';if(k[3]!=null)rows+='<div class="skrow"><span>冷卻時間</span><b>'+k[3]+'</b></div>';
 if(k[4])rows+=k[4].split('／').map(v=>{let mm=v.trim().match(/^(.*?)\\s+([\\d.,+%萬]+)$/);return mm?'<div class="skrow"><span>'+mm[1]+'</span><b>'+mm[2]+'</b></div>':'<div class="skrow"><span>'+v.trim()+'</span></div>'}).join('');
-document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b)"><img class="skbig" data-paskill-icon="'+PAID[idx]+':'+i+'" alt="" style="object-fit:contain;background:#0003"><div class="sktags"><span>'+k[1]+'</span></div><div class="skname">'+k[0]+'</div><div class="sksub">'+D.partners[idx][1]+'</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">'+paRangeHtml(k)+'<div style="flex:1;min-width:0">'+rows+'</div></div><p class="skdesc">'+paDescHtml(k[2])+'</p></div>';
-document.getElementById('paSkillTermModal').style.display='none';
+let dc=document.getElementById('paSkillDetailCard');dc.innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b)"><img class="skbig" data-paskill-icon="'+PAID[idx]+':'+i+'" alt="" style="object-fit:contain;background:#0003"><div class="sktags"><span>'+k[1]+'</span></div><div class="skname">'+k[0]+'</div><div class="sksub">'+D.partners[idx][1]+'</div></div><div class="skbody"><div style="display:flex;gap:12px;align-items:flex-start">'+paRangeHtml(k)+'<div style="flex:1;min-width:0">'+rows+'</div></div><p class="skdesc">'+paDescHtml(k[2])+'</p></div>';
+document.getElementById('paSkillTermModal').style.display='none';dc.style.display='';
 if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
-paLoadSkillIcons()}
+paLoadSkillIcons();setTimeout(()=>dc.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
 function openPa(id){document.getElementById(id).style.display='flex';paLock(1)}function closePa(el){el.style.display='none';paLock(0)}
 function paSim(idx){let o=+document.getElementById('paO'+idx).value||0,pu=+document.getElementById('paP'+idx).value||0,b=+document.getElementById('paB'+idx).value||0;let exp=o*3000+pu*1000+b*200;let curve=PASTAR.includes(PAID[idx])?PAEXP.starGod||PAEXP.normal.map(x=>x*3):PAEXP.normal;let lv=1;curve.forEach((t,i)=>{if(exp>=t)lv=i+1});let next=lv<100?curve[lv]-exp:0;let cur=curve[lv-1],nxt=lv<100?curve[lv]:cur,pct=lv<100?Math.min(100,(exp-cur)/(nxt-cur)*100):100;document.getElementById('paSimOut'+idx).innerHTML=`<div style="font-size:20px;font-weight:800">${lv}級</div><div>${exp.toLocaleString()} / ${lv<100?nxt.toLocaleString():'滿級'}</div><div style="height:10px;background:#232830;border-radius:6px;overflow:hidden;margin:6px 0"><div style="height:100%;width:${pct}%;background:#1f6feb"></div></div><p>${paAttrText(idx,lv)}</p>`+(lv<100?'':'已滿級')}
 function paGold(x){return (x[3]||'').includes('+42%')||(x[3]||'').split('／').length>=8}
