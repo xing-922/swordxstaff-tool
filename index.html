@@ -998,7 +998,11 @@ function paTable(idx){let curve=PASTAR.includes(PAID[idx])?PAEXP.starGod:PAEXP.n
 let __paLock=0;function paLock(on){__paLock=Math.max(0,__paLock+(on?1:-1));let v=__paLock?'hidden':'';document.documentElement.style.overflow=v;document.body.style.overflow=v}const PASKILLGLOSS={'防護-月光寶盒':'自身受到的傷害（含真實傷害）降低90%。護盾抵消的傷害不受此效果影響。','電磁標記':'受到光元素傷害增加20%。','風紀委員的壓制':'無法移動。基礎破韌值：30'};
 const PASKILLTERMS=['風紀委員的壓制','電磁標記','基礎機率','負面效果','異常狀態','破甲1','破甲2','虛弱1','虛弱2','減速1','減速2','狂亂','暈眩','定身','霜縛','冰凍','潮溼','灼燒','嘲諷','炫目','致殘','易傷','生命汲取','護盾','擊退','行動延遲','行動提前','真實傷害','無瑕','不屈','浮空','恐懼','侵蝕','感電','撕裂'];
 function paDescHtml(t){let h=(t||'').replace(/<[^>]*>/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-[...new Set([...PASKILLTERMS,...Object.keys(PASKILLGLOSS),...Object.keys(SKGLOSS)])].sort((a,b)=>b.length-a.length).forEach(term=>{if(term.length>1&&term!=='觸發'&&(SKGLOSS[term]||PASKILLGLOSS[term])&&!h.includes('>'+term+'</span>'))h=h.split(term).join('<span class="paskillterm" onclick="paSkillTerm(\''+term+'\')">'+term+'</span>')});
+// 觸發/冷卻時間/戰意/紅蓮/符文/替其承受：官方夥伴說明未標橘字（定義為其他情境專用，如聖約觸發、紅蓮戰意非戰意標記），不自動標記。
+// 先以占位符替換再還原，避免長詞包短詞（非角色目標⊃角色、根據消耗層數…⊃消耗）時巢狀寫壞 HTML。
+let marks=[];const PAEXCLUDE=new Set(['觸發','冷卻時間','戰意','紅蓮','符文','替其承受']);
+[...new Set([...PASKILLTERMS,...Object.keys(PASKILLGLOSS),...Object.keys(SKGLOSS)])].sort((a,b)=>b.length-a.length).forEach(term=>{if(term.length>1&&!PAEXCLUDE.has(term)&&(SKGLOSS[term]||PASKILLGLOSS[term])&&h.includes(term)){h=h.split(term).join('\u0001'+marks.length+'\u0002');marks.push(term)}});
+h=h.replace(/\u0001(\d+)\u0002/g,(m,i)=>'<span class="paskillterm" onclick="paSkillTerm(\''+marks[+i]+'\')">'+marks[+i]+'</span>');
 return h.replace(/\\n/g,'<br>').replace(/\n/g,'<br>')}
 function paRangeHtml(k){if(k[1]!='主動')return '';let d=k[2]||'',cells={},put=(x,y,t)=>{if(x||y)cells[x+','+y]=Math.max(cells[x+','+y]||0,t)};
 let dia=(r,t,cx=0,cy=0)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(Math.abs(x)+Math.abs(y)<=r)put(x+cx,y+cy,t)};
