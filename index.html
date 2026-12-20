@@ -947,8 +947,11 @@ const AB_MAX_PAGE=15;function abRender(){if(abPage>=AB_MAX_PAGE)abPage=0;let tab
  let sel=abSelected(),g=AB.graphs[abType][abPage];
  let m=abNodes(),edges=[];
  Object.entries(m).forEach(([ns,p])=>{let n=+ns;(AB.edges[abType][n]||[]).forEach(x=>{if(m[x])edges.push([n,x,p,m[x]])})});
- let lines=edges.map(([n,x,p,q])=>{let x1=(p[1]+.5)*100,y1=(p[0]+.5)*56,x2=(q[1]+.5)*100,y2=(q[0]+.5)*56;
-  return `<path class="${sel.has(n)&&(sel.has(x)||x==abStart)?'on':''}" d="M${x1} ${y1} L${x2} ${y2}"/>`}).join('');
+ let lines=edges.map(([n,x,p,q],ei)=>{let x1=(p[1]+.5)*100,y1=(p[0]+.5)*56,x2=(q[1]+.5)*100,y2=(q[0]+.5)*56;
+  let d;if(x1==x2||y1==y2)d=`M${x1} ${y1} L${x2} ${y2}`;
+  else{let lane=((ei%5)-2)*5,mid=Math.max(Math.min(y1,y2)+10,Math.min(Math.max(y1,y2)-10,(y1+y2)/2+lane));
+   d=`M${x1} ${y1} V${mid} H${x2} V${y2}`}
+  return `<path class="${sel.has(n)&&(sel.has(x)||x==abStart)?'on':''}" d="${d}"/>`}).join('');
  $('#abGrid').innerHTML=`<svg class="ablines" viewBox="0 0 700 ${g.length*56}" preserveAspectRatio="none">${lines}</svg>`+g.flatMap(row=>row.map(n=>{if(!n)return '<div class="abcell"></div>';let f=abFam(n);
   return `<div class="abcell"><div class="abnode f${f} ${n==19?'big':''} ${sel.has(n)?'sel':''} ${n==abStart?'start':''} ${n==abEnd?'end':''} ${abExc.has(n)?'exc':''}" onclick="abClick(${n})" title="節點${n}・${ABNAME[f]}"><img loading="lazy" decoding="async" src="${ABIMG[f]||ABIMG.other}" alt="">${n==abEnd?'<small>終</small>':n==abStart?'<small class="st">起</small>':''}</div></div>`})).join('');
  let w=[0,0,0];sel.forEach(n=>{let c=AB.costs[n]||[0,0,0];w=w.map((x,i)=>x+c[i])});
