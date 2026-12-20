@@ -1103,7 +1103,7 @@ function openPaSkillList(idx,stageIdx){
  document.getElementById('paSkillDetailModal').style.display='none';
  if(pid==10906){
   paSkillCur={idx:idx,stage:0,list:[]};
-  document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody"><p class="skdesc">官方技能欄為空，此夥伴沒有技能。（台服、陸服、日服檔案技能欄皆空；美服與東南亞服尚無此夥伴）</p></div>';
+  document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody"><p class="skdesc">官方技能欄為空，此夥伴沒有技能，也不能上場（跟神祕商人一樣），只有好感屬性加成。（台服、陸服、日服檔案皆同；美服與東南亞服尚無此夥伴）</p></div>';
   return;
  }
  paLoadSkillData().then(()=>{
