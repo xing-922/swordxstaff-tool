@@ -425,7 +425,7 @@ button{background:#1f6feb;color:#fff}
 .modal tr:nth-child(even){background:#16181d!important}
 .modal .scrollbox{background:#161b22!important;border-color:#2a2e36!important;overflow-x:auto!important}
 .modal .scrollbox thead th{background:#1b1e24!important;color:#f2f4f7!important}
-.petqbar{flex-wrap:wrap!important}
+.petqbar{flex-wrap:nowrap!important}.petqbar button{flex:1 1 0!important;min-width:0!important}
 .petqbar button{color:#fff!important}
 .petqbar button.on{border-color:#fff!important;box-shadow:0 0 0 2px #fff inset!important}
 .paskillrow{flex-wrap:wrap!important}
@@ -661,7 +661,7 @@ let avail;
 if(!qlines.some(l=>l.vals)||sig.every(x=>x==sig[0]))avail=[defq];
 else{let lo=0;while(lo<5&&sig[lo]==sig[lo+1])lo++;let hi=5;while(hi>0&&sig[hi]==sig[hi-1])hi--;avail=[];for(let qi=lo;qi<=hi;qi++)avail.push(qi)}
 if(!avail.includes(q))q=avail.reduce((a,b)=>Math.abs(b-q)<Math.abs(a-q)?b:a,avail[0]);
-let rows=qlines.map(l=>l.vals?(l.vals[q]?`<div class="skrow"><span>${l.label}</span><b>${l.vals[q]}</b></div>`:''):`<div class="skrow"><span>${l.label}</span>${l.val!=null?`<b>${l.val}</b>`:''}</div>`).join('');
+qlines=qlines.filter(l=>l.label!='固定傷害');let rows=qlines.map(l=>l.vals?(l.vals[q]?`<div class="skrow"><span>${l.label}</span><b>${l.vals[q]}</b></div>`:''):`<div class="skrow"><span>${l.label}</span>${l.val!=null?`<b>${l.val}</b>`:''}</div>`).join('');
 let desc=tmp.innerHTML.replace(/<br\s*\/?>\s*$/i,'').trim();
 desc=desc.replace(/<span style="color:#e1712[678]">([^<]+)<\/span>/g,(m,t)=>{let g=(t=='行動延遲15%')?'行動延遲':t;return SKGLOSS[g]?`<span class="sklink" style="color:#e17126" onclick="skGloss('${g}')">${t}</span>`:m});
 let el=petModal('petSkillModal');
