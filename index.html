@@ -1112,7 +1112,8 @@ function openPaSkillList(idx,stageIdx){
   let list=paSkillStageEntries(idx,si);
   paSkillCur={idx:idx,stage:si,list:list};
   let chips=stages?stages.map((st,i)=>'<button type="button" class="pastagechip'+(i==si?' on':'')+'" onclick="openPaSkillList('+idx+','+i+')">'+st[0]+'</button>').join(''):'<span class="pastagechip on">固定技能</span>';
-  document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody"><div class="pastagerow">'+chips+'</div><div class="paskillrow" style="flex-wrap:wrap">'+list.map((k,i)=>'<button type="button" class="paskilltile" onclick="openPaSkill('+idx+','+i+')"><img data-paskill-icon="'+pid+':'+i+':'+(k[5]||'')+'" alt=""><span>'+k[0]+'</span></button>').join('')+'</div></div>';
+  let noField=(pid==8407||pid==8416)?'<p class="skdesc">此夥伴不能上場，只有好感屬性加成。</p>':'';
+  document.getElementById('paSkillCard').innerHTML='<div class="skhead" style="background:linear-gradient(135deg,#334155,#1e293b);min-height:0;padding:14px"><div class="skname" style="font-size:20px">'+D.partners[idx][1]+' 技能</div></div><div class="skbody">'+noField+'<div class="pastagerow">'+chips+'</div><div class="paskillrow" style="flex-wrap:wrap">'+list.map((k,i)=>'<button type="button" class="paskilltile" onclick="openPaSkill('+idx+','+i+')"><img data-paskill-icon="'+pid+':'+i+':'+(k[5]||'')+'" alt=""><span>'+k[0]+'</span></button>').join('')+'</div></div>';
   let on=document.querySelector('#paSkillCard .pastagechip.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
   paLoadSkillIcons();
  });
