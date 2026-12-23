@@ -1093,11 +1093,10 @@ return '<div style="flex:none"><div style="display:grid;grid-template-columns:re
 let paRolePromise={};
 function paRoleTile(idx){let av=PAIMG.avatars[PAID[idx]];return '<button type="button" class="paskilltile paroletile" onclick="openPaRole('+idx+')" aria-label="看'+D.partners[idx][1]+'立繪">'+(av?'<img src="'+av+'" alt="">':'<img data-role-thumb="'+PAID[idx]+'" alt="">')+'<span>立繪</span></button>'}
 function paRoleFill(){document.querySelectorAll('img[data-role-thumb]').forEach(im=>{let src=PAIMG.avatars[im.dataset.roleThumb];if(src&&im.src!=src)im.src=src})}
-function openPaRole(idx){let pid=PAID[idx],el=paSkillEnsure();let rm=document.getElementById('paRoleModal');let src=(window.PAROLE||{})[pid];
+function openPaRole(idx){let pid=PAID[idx];paSkillEnsure();let rm=document.getElementById('paRoleModal');let src=(window.PAROLE||{})[pid];rm.dataset.pid=pid;
  document.getElementById('paRoleCard').innerHTML=(src?'<div id="paRoleZoom"><img src="'+src+'" alt="'+D.partners[idx][1]+'立繪"></div>':'<div style="min-height:300px;display:flex;align-items:center;justify-content:center;color:#8a919c">立繪載入中…</div>')+'<div class="rname">'+D.partners[idx][1]+'</div><p class="hint">捏合／滾輪／雙擊縮放，拖曳移動，點外面關閉</p>';paRoleZoomBind();
- rm.style.display='flex';
- if(!src){if(!paRolePromise[pid])paRolePromise[pid]=loadJS('partner-role-'+pid+'.js?v=202612231110').catch(()=>{});paRolePromise[pid].then(()=>{let s2=(window.PAROLE||{})[pid];if(s2&&rm.style.display=='flex'){let card=document.getElementById('paRoleCard');let ph=card.querySelector('div');let zw=document.createElement('div');zw.id='paRoleZoom';let img=document.createElement('img');img.src=s2;img.alt=D.partners[idx][1]+'立繪';zw.appendChild(img);if(ph)ph.replaceWith(zw);paRoleZoomBind()}})}
- if(!src){let part=Math.floor(idx/28)+1;if(!paRolePromise[part])paRolePromise[part]=loadJS('partner-role-'+part+'.js?v=202612231110').catch(()=>{});paRolePromise[part].then(()=>{let s2=(window.PAROLE||{})[pid];if(s2&&rm.style.display=='flex'){let card=document.getElementById('paRoleCard');let ph=card.querySelector('div');let zw=document.createElement('div');zw.id='paRoleZoom';let img=document.createElement('img');img.src=s2;img.alt=D.partners[idx][1]+'立繪';zw.appendChild(img);if(ph)ph.replaceWith(zw);paRoleZoomBind()}})}}
+ if(rm.style.display!='flex'){rm.style.display='flex';paLock(1)}
+ if(!src){if(!paRolePromise[pid])paRolePromise[pid]=loadJS('partner-role-'+pid+'.js?v=202612231110').catch(()=>{});paRolePromise[pid].then(()=>{if(rm.dataset.pid!=pid||rm.style.display!='flex')return;let s2=(window.PAROLE||{})[pid];let card=document.getElementById('paRoleCard');let ph=card.querySelector('div');if(!s2){if(ph)ph.textContent='立繪載入失敗，點外面關閉後再試';return}let zw=document.createElement('div');zw.id='paRoleZoom';let img=document.createElement('img');img.src=s2;img.alt=D.partners[idx][1]+'立繪';zw.appendChild(img);if(ph)ph.replaceWith(zw);paRoleZoomBind()})}}
 function paRoleZoomBind(){let z=document.getElementById('paRoleZoom');if(!z||z.dataset.zb)return;z.dataset.zb=1;let img=z.querySelector('img');let sc=1,tx=0,ty=0,pts=new Map(),pd=0,ps=1,px=0,py=0,ptx=0,pty=0;
 function apply(){sc=Math.min(5,Math.max(1,sc));if(sc==1){tx=0;ty=0}img.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
 z.addEventListener('wheel',e=>{e.preventDefault();sc*=e.deltaY<0?1.15:1/1.15;apply()},{passive:false});
@@ -1106,12 +1105,12 @@ z.addEventListener('pointerdown',e=>{z.setPointerCapture(e.pointerId);pts.set(e.
 z.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){let a=[...pts.values()];let d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)sc=ps*d/pd;apply()}else if(sc>1){tx=ptx+e.clientX-px;ty=pty+e.clientY-py;apply()}});
 let up=e=>{pts.delete(e.pointerId);if(pts.size==1){let a=[...pts.values()][0];px=a[0];py=a[1];ptx=tx;pty=ty}};
 z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
-function paSkillEnsure(){let el=document.getElementById('paModalSkill');if(el)return el;
+function paSkillEnsure(){if(!document.getElementById('paRoleModal')){let rm=document.createElement('div');rm.className='modal';rm.id='paRoleModal';rm.style.display='none';rm.innerHTML='<div class="skcard" id="paRoleCard"></div>';rm.onclick=e=>{if(e.target==e.currentTarget)closePa(rm)};document.body.appendChild(rm)}
+let el=document.getElementById('paModalSkill');if(el)return el;
 el=document.createElement('div');el.className='modal';el.id='paModalSkill';el.style.display='none';
-el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="modal" id="paRoleModal" style="display:none"><div class="skcard" id="paRoleCard"></div></div><div class="modal" id="paSkillDetailModal" style="display:none"><div class="skcard" id="paSkillDetailCard"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div></div>';
+el.innerHTML='<div class="skcard" id="paSkillCard"></div><div class="modal" id="paSkillDetailModal" style="display:none"><div class="skcard" id="paSkillDetailCard"></div><div class="modal" id="paSkillTermModal" style="display:none"><div class="skcard" id="paSkillTermCard"></div></div></div>';
 el.onclick=e=>{if(e.target==el)closePa(el)};
 el.querySelector('#paSkillDetailModal').onclick=e=>{let dm=e.currentTarget;if(e.target!=dm)return;let t=document.getElementById('paSkillTermModal');if(t.style.display=='flex')t.style.display='none';else dm.style.display='none'};
-el.querySelector('#paRoleModal').onclick=e=>{if(e.target==e.currentTarget)e.currentTarget.style.display='none'};
  document.body.appendChild(el);return el}
 function paSkillTerm(t){let d=PASKILLGLOSS[t]||SKGLOSS[t];if(!d)return;paSkillEnsure();
 document.getElementById('paSkillTermCard').innerHTML='<div class="skhead" style="background:#232830;min-height:0;padding:8px 14px"><div class="skname" style="font-size:18px">'+t+'</div></div><div class="skbody"><p class="skdesc">'+paDescHtml(d)+'</p></div>';
@@ -1129,7 +1128,7 @@ function paSkillStageEntries(idx,stageIdx){
  return st[1].map(([sid,rk,t])=>{let info=(window.PASKILLSKILL||{})[sid]||['',''],pool=(window.PASKILLPOOL||{})[sid+':'+rk]||[null,''];return [info[0],t?'被動':'主動',info[1],pool[0],pool[1],sid,rk,st[0]]});
 }
 function openPaSkillList(idx,stageIdx){
- let pid=PAID[idx],el=paSkillEnsure();
+ let pid=PAID[idx],el=paSkillEnsure();let _rm=document.getElementById('paRoleModal');if(_rm&&_rm.style.display=='flex')closePa(_rm);
  if(el.style.display!='flex'){el.style.display='flex';paLock(1)}
  document.getElementById('paSkillTermModal').style.display='none';
  document.getElementById('paSkillDetailModal').style.display='none';
@@ -1470,7 +1469,7 @@ document.addEventListener('change',e=>{e.target.dispatchEvent(new Event('input',
       if(el.id==='mapSheet'&&typeof mapCloseSheet==='function'){mapCloseSheet();return}
       if(el.id==='tlModal'&&typeof closeTlModal==='function'){closeTlModal();return}
       if(el.id==='skModal'&&typeof closeSkill==='function'){closeSkill();return}
-      if(/^pa(Table)?Modal/.test(el.id)&&typeof closePa==='function'){closePa(el);return}
+      if(/^pa(Table|Role)?Modal/.test(el.id)&&typeof closePa==='function'){closePa(el);return}
       if(typeof closePetModal==='function'&&(el.id.indexOf('pet')===0)){closePetModal(el);return}
     }catch(e){}
     el.classList.remove('open');
