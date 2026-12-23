@@ -513,6 +513,12 @@ h1{letter-spacing:.02em}h2,h3{letter-spacing:.01em}
 #paRoleCard img{max-width:100%;max-height:70dvh;object-fit:contain;display:block;margin:0 auto}
 #paRoleCard .rname{font-size:18px;font-weight:900;margin-top:10px;color:#e6edf3}
 #paRoleCard .hint{margin:8px 0 0;font-size:11px;font-weight:700;color:rgba(255,255,255,.55)}
+.parole-load{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#8a919c}
+.parole-bar{width:min(240px,72%);height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.parole-fill{height:100%;width:0;border-radius:99px;background:#ffb84d;transition:width .15s}
+.parole-fill.indet{width:40%!important;animation:paroleSlide 1.1s ease-in-out infinite}
+@keyframes paroleSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.parole-pct{font-size:13px;font-weight:800;color:#ffd9a0}
 </style>
 <style>/*center-fix-20261220*/button,.btn,.tag,.pastagechip,.petphasebtn,.sktags span,.pettags span{text-align:center!important;letter-spacing:normal!important;text-indent:0!important}button:not(.navgroup>button):not(.mapgroup>button){display:inline-flex!important;align-items:center!important;justify-content:center!important}.petqbar button,.seg button,.tabs button,.mapbar button,.mapzoom button{padding-left:0!important;padding-right:0!important}.tag,.sktags span,.pettags span{display:inline-flex!important;align-items:center!important;justify-content:center!important}.navgroup>button,.mapgroup>button{text-align:left!important}.maprail button{flex-direction:column!important}.paskilltile,.petskilltile{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}.paskilltile span,.petskilltile .petskillname{display:block!important;width:100%!important;text-align:center!important;writing-mode:horizontal-tb!important;overflow-wrap:break-word!important}</style><style>/*tag-overlap-fix*/.skhead .sktags{margin-left:88px!important;flex-wrap:wrap!important;justify-content:flex-end!important;position:relative;z-index:1}.skhead .skbig{position:relative;z-index:0}#paSkillDetailCard .sktags{margin-left:70px!important}</style></head><body>
 <header><button id="burger" class="btn btn-quiet btn-square">☰</button><b>杖劍工具</b><span style="opacity:.75">台服拆包數據</span><a class="dev-home" href="https://xing-922.github.io/">開發者主頁</a></header>
@@ -1093,10 +1099,20 @@ return '<div style="flex:none"><div style="display:grid;grid-template-columns:re
 let paRolePromise={};
 function paRoleTile(idx){let av=PAIMG.avatars[PAID[idx]];return '<button type="button" class="paskilltile paroletile" onclick="openPaRole('+idx+')" aria-label="看'+D.partners[idx][1]+'立繪">'+(av?'<img src="'+av+'" alt="">':'<img data-role-thumb="'+PAID[idx]+'" alt="">')+'<span>立繪</span></button>'}
 function paRoleFill(){document.querySelectorAll('img[data-role-thumb]').forEach(im=>{let src=PAIMG.avatars[im.dataset.roleThumb];if(src&&im.src!=src)im.src=src})}
+function paRoleProgress(pid,frac){let rm=document.getElementById('paRoleModal');if(!rm||rm.dataset.pid!=pid||rm.style.display!='flex')return;let f=document.getElementById('paRoleFill'),p=document.getElementById('paRolePct');if(!f||!p)return;if(frac==null){f.classList.add('indet');p.textContent='';return}f.classList.remove('indet');let pct=Math.max(0,Math.min(99,Math.round(frac*100)));f.style.width=pct+'%';p.textContent=pct+'%'}
+function paRoleFetch(pid){let url='partner-role-'+pid+'.js?v=202612232040';
+ if(!window.fetch||!window.Blob||!window.URL||!URL.createObjectURL)return loadJS(url);
+ return fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);
+  let total=+r.headers.get('content-length')||0;
+  if(!r.body||!r.body.getReader)return r.blob();
+  let reader=r.body.getReader(),chunks=[],got=0;
+  let pump=()=>reader.read().then(({done,value})=>{if(done)return new Blob(chunks,{type:'text/javascript'});chunks.push(value);got+=value.length;paRoleProgress(pid,total?Math.min(.99,got/total):null);return pump()});
+  return pump();
+ }).then(blob=>new Promise((res,rej)=>{let u=URL.createObjectURL(blob);let s=document.createElement('script');s.src=u;s.onload=()=>{URL.revokeObjectURL(u);res()};s.onerror=e=>{URL.revokeObjectURL(u);rej(e)};document.head.appendChild(s)}))}
 function openPaRole(idx){let pid=PAID[idx];paSkillEnsure();let rm=document.getElementById('paRoleModal');let src=(window.PAROLE||{})[pid];rm.dataset.pid=pid;
- document.getElementById('paRoleCard').innerHTML=(src?'<div id="paRoleZoom"><img src="'+src+'" alt="'+D.partners[idx][1]+'立繪"></div>':'<div style="min-height:300px;display:flex;align-items:center;justify-content:center;color:#8a919c">立繪載入中…</div>')+'<div class="rname">'+D.partners[idx][1]+'</div><p class="hint">捏合／滾輪／雙擊縮放，拖曳移動，點外面關閉</p>';paRoleZoomBind();
+ document.getElementById('paRoleCard').innerHTML=(src?'<div id="paRoleZoom"><img src="'+src+'" alt="'+D.partners[idx][1]+'立繪"></div>':'<div class="parole-load" id="paRoleLoad"><div>立繪載入中…</div><div class="parole-bar"><div class="parole-fill indet" id="paRoleFill"></div></div><div class="parole-pct" id="paRolePct"></div></div>')+'<div class="rname">'+D.partners[idx][1]+'</div><p class="hint">捏合／滾輪／雙擊縮放，拖曳移動，點外面關閉</p>';paRoleZoomBind();
  if(rm.style.display!='flex'){rm.style.display='flex';paLock(1)}
- if(!src){if(!paRolePromise[pid])paRolePromise[pid]=loadJS('partner-role-'+pid+'.js?v=202612232040').catch(()=>{});paRolePromise[pid].then(()=>{if(rm.dataset.pid!=pid||rm.style.display!='flex')return;let s2=(window.PAROLE||{})[pid];let card=document.getElementById('paRoleCard');let ph=card.querySelector('div');if(!s2){if(ph)ph.textContent='立繪載入失敗，點外面關閉後再試';return}let zw=document.createElement('div');zw.id='paRoleZoom';let img=document.createElement('img');img.src=s2;img.alt=D.partners[idx][1]+'立繪';zw.appendChild(img);if(ph)ph.replaceWith(zw);paRoleZoomBind()})}}
+ if(!src){if(!paRolePromise[pid])paRolePromise[pid]=paRoleFetch(pid);paRolePromise[pid].then(()=>{if(rm.dataset.pid!=pid||rm.style.display!='flex')return;let s2=(window.PAROLE||{})[pid];let ph=document.getElementById('paRoleLoad');if(!s2){delete paRolePromise[pid];if(ph)ph.textContent='立繪載入失敗，點外面關閉後再試';return}let zw=document.createElement('div');zw.id='paRoleZoom';let img=document.createElement('img');img.src=s2;img.alt=D.partners[idx][1]+'立繪';zw.appendChild(img);if(ph)ph.replaceWith(zw);paRoleZoomBind()}).catch(()=>{delete paRolePromise[pid];if(rm.dataset.pid!=pid||rm.style.display!='flex')return;let ph=document.getElementById('paRoleLoad');if(ph)ph.textContent='立繪載入失敗，點外面關閉後再試'})}}
 function paRoleZoomBind(){let z=document.getElementById('paRoleZoom');if(!z||z.dataset.zb)return;z.dataset.zb=1;let img=z.querySelector('img');let sc=1,tx=0,ty=0,pts=new Map(),pd=0,ps=1,px=0,py=0,ptx=0,pty=0;
 function apply(){sc=Math.min(5,Math.max(1,sc));if(sc==1){tx=0;ty=0}img.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
 z.addEventListener('wheel',e=>{e.preventDefault();sc*=e.deltaY<0?1.15:1/1.15;apply()},{passive:false});
