@@ -545,7 +545,7 @@ html{-webkit-text-size-adjust:100%}
 button,a,summary,label{touch-action:manipulation}
 button,.btn{min-height:var(--touch);min-width:var(--touch);padding-top:6px;padding-bottom:6px}
 .ablines{top:0!important;left:0!important;width:100%!important;height:100%!important}
-.ablines path{stroke-width:3!important}
+.ablines path{stroke-width:2.5!important;stroke-linejoin:miter!important;stroke-linecap:square!important}.ablines circle{fill:#3a3f47}.ablines circle.on{fill:#ffe93c;filter:drop-shadow(0 0 3px #ffe93c88)}
 input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:var(--touch)}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
 label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:var(--touch)}
@@ -650,7 +650,7 @@ ${inp('stPet','幻獸等級（4隻統一）',120)}${inp('stTre','古遺物共鳴
 <p class="note">實際等級模式填實際等級；賽季等級模式填各項總賽季等級。賽季等級＝超出上限的部分：角色/裝備/技能/幻獸上限隨賽季100起每季+30、古遺物上限10起每季+3；裝備×5部位、技能×8槽、幻獸×4隻、古遺物×20槽。係數／除數／贈送依賽季（S1–S8）；角色與裝備/技能/幻獸上限隨賽季為100/130/160/190/220/250/280/310，古遺物上限為10/13/16/19/22/25/28/31。S8祝福上限尚無資料。</p></div></section>`;
 // exp
 H+=`<section id="exp"><h1>角色經驗</h1><div class="card">
-<label>賽季 <select class="select" id="expSeason">${[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}"${i==1?' selected':''}>S${i}（上限${70+i*30}級）</option>`).join('')}</select></label>
+<label>賽季 <select class="select" id="expSeason">${[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}"${i==1?' selected':''}>S${i}</option>`).join('')}</select></label>
 ${inp('expCur','當前等級',100)}${inp('expTgt','目標等級',101)}
 ${inp('expHave','當前經驗（參照遊戲顯示）',0)}${inp('expHour','每小時獲得經驗',56259)}
 ${inp('expDaily','每日加速次數（含免費）',1)}
@@ -1264,7 +1264,7 @@ const AB_MAX_PAGE=15;function abRender(){if(abPage>=AB_MAX_PAGE)abPage=0;let tab
  $('#abUnlock').textContent=abStart?('節點'+abStart):'無';
  ['Start','End','Exc'].forEach(m=>$('#abMode'+m).classList.toggle('on',abMode==m.toLowerCase()||(m=='Exc'&&abMode=='exc')))}
 let ABEDGES=[];
-function abDrawLines(){let grid=$('#abGrid');if(!grid)return;let svg=grid.querySelector('.ablines');if(!svg)return;let gr=grid.getBoundingClientRect();if(!gr.width)return;svg.setAttribute('viewBox',`0 0 ${gr.width} ${gr.height}`);let pos={};grid.querySelectorAll('.abnode').forEach(el=>{let r=el.getBoundingClientRect();pos[el.dataset.n]=[r.left-gr.left+r.width/2,r.top-gr.top+r.height/2,r.width/2]});svg.innerHTML=ABEDGES.map(([n,x,on])=>{let p=pos[n],q=pos[x];if(!p||!q)return '';let dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1,r1=Math.max(0,p[2]-2),r2=Math.max(0,q[2]-2);return `<path class="${on?'on':''}" d="M${(p[0]+dx/len*r1).toFixed(1)} ${(p[1]+dy/len*r1).toFixed(1)} L${(q[0]-dx/len*r2).toFixed(1)} ${(q[1]-dy/len*r2).toFixed(1)}"/>`}).join('')}
+function abDrawLines(){let grid=$('#abGrid');if(!grid)return;let svg=grid.querySelector('.ablines');if(!svg)return;let gr=grid.getBoundingClientRect();if(!gr.width)return;svg.setAttribute('viewBox',`0 0 ${gr.width} ${gr.height}`);let pos={};grid.querySelectorAll('.abnode').forEach(el=>{let r=el.getBoundingClientRect();pos[el.dataset.n]=[r.left-gr.left+r.width/2,r.top-gr.top+r.height/2,r.width/2]});let dots=new Map();let paths=ABEDGES.map(([n,x,on])=>{let p=pos[n],q=pos[x];if(!p||!q)return '';let sgn=q[1]>=p[1]?1:-1,y1=p[1]+sgn*Math.max(0,p[2]-2),y2=q[1]-sgn*Math.max(0,q[2]-2),my=((p[1]+q[1])/2).toFixed(1);if(Math.abs(q[0]-p[0])<1)return `<path class="${on?'on':''}" d="M${p[0].toFixed(1)} ${y1.toFixed(1)} L${q[0].toFixed(1)} ${y2.toFixed(1)}"/>`;[[p[0],my],[q[0],my]].forEach(([cx,cy])=>{let k=cx.toFixed(1)+','+cy;dots.set(k,[cx.toFixed(1),cy,!!(dots.get(k)&&dots.get(k)[2])||!!on])});return `<path class="${on?'on':''}" d="M${p[0].toFixed(1)} ${y1.toFixed(1)} L${p[0].toFixed(1)} ${my} L${q[0].toFixed(1)} ${my} L${q[0].toFixed(1)} ${y2.toFixed(1)}"/>`}).join('');svg.innerHTML=paths+[...dots.values()].map(([cx,cy,on])=>`<circle class="${on?'on':''}" cx="${cx}" cy="${cy}" r="3.2"/>`).join('')}
 let abResizeT;addEventListener('resize',()=>{clearTimeout(abResizeT);abResizeT=setTimeout(abDrawLines,120)});
 function abClick(n){if(abMode=='start'){abStart=(abStart==n?null:n);abExc.delete(n)}else if(abMode=='end'){abEnd=(abEnd==n?null:n);abExc.delete(n)}else{if(abExc.has(n))abExc.delete(n);else{abExc.add(n);if(abStart==n)abStart=null;if(abEnd==n)abEnd=null}}abRender()}
 function abSetMode(m){abMode=m;abRender()}
