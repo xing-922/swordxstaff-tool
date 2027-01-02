@@ -1363,10 +1363,10 @@ function abCycle(){abConvIdx=(abConvIdx+1)%3;abRender()}
 function abReset(){abType=+($('#abType')?$('#abType').value:0);abPage=0;abStart=abEnd=null;abExc.clear();abMode='end';abRender()}
 
 // ===== nation map =====
-const MAPCATS=['食材','開圖道具','轉盤','雕像'];
+const MAPCATS=['食材','寶石','開圖道具','轉盤','雕像'];
 const MAPVILLAGES={'諾瓦':['超頻要塞',117,81,143,96],'森之國':['歸木村',126,91,139,104],'山之國':['堡壘鎮',180,94,195,114],'澤之國':['溫泉鄉',196,71,218,81],'龍之國':['從雲鄉',160,109,175,122],'羽之國':['英傑廣場',131,151,151,171],'哈帕迪':['歡宴廣場',26,214,45,231]};
 const MAPNATIONCOLOR=['#57b87a','#d9a441','#4da3d9','#e0655f','#3ec6b8','#e08a3c','#7f9fd4','#8fce62','#b08968'];
-const MAPCOLOR={'食材':'#e67e22','開圖道具':'#c9a227','轉盤':'#1a73e8','雕像':'#8e44c9'};
+const MAPCOLOR={'食材':'#e67e22','寶石':'#16b8a6','開圖道具':'#c9a227','轉盤':'#1a73e8','雕像':'#8e44c9'};
 let mapState={cat:'食材',nation:0,scale:1,x:0,y:0,hidden:{},hl:null,openGroup:null,filterOpen:true,sheetOpen:false,sheetTab:'nation',showLabels:true};
 function mapIcon(cat,name){let I=window.MAPICONS||{};return I[cat+'|'+name]||I['_cat|'+cat]||''}
 function mapIconImg(cat,name){let u=mapIcon(cat,name);return u?`<img class="mapico" loading="lazy" src="${u}" alt="">`:''}
