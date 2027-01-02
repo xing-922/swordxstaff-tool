@@ -243,7 +243,7 @@ main>section{max-width:1280px;margin:0 auto;width:100%}
 .mapmark{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px #0009;z-index:3}.mapmark img{width:22px;height:22px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}.mapmark.hasimg{background:transparent!important;border:none;box-shadow:none;width:24px;height:24px;margin:-12px 0 0 -12px}.mapico{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px}.mapfilter.closed{min-width:0;padding:6px 8px}.mapfilter.closed .mapfilterbody{display:none}.mapfilterhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.mapfilterhead button{padding:2px 8px}
 .mapmark.hl{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px;z-index:6;animation:mappulse 1s infinite alternate}
 @keyframes mappulse{from{box-shadow:0 0 0 4px #f2994a99}to{box-shadow:0 0 0 12px #f2994a33}}
-.maplabel{position:absolute;transform:translate(-50%,-50%) scale(var(--mapLblK,1));color:#fff;font-size:10px;font-weight:600;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;pointer-events:none;z-index:2;opacity:1;transition:opacity .18s ease}.maplabel.main{color:#ffd94d;font-size:13px;font-weight:800;z-index:2}.mapwrap[data-zoomtier="1"] .maplabel.tier2,.mapwrap[data-zoomtier="1"] .maplabel.tier3,.mapwrap[data-zoomtier="2"] .maplabel.tier3{opacity:0;visibility:hidden}
+.mapvilframe{position:absolute;border:2px solid #d4a017;box-shadow:0 0 0 1px #d4a01766,0 0 10px #d4a01744;pointer-events:none;z-index:1;border-radius:4px}.maplabel{position:absolute;transform:translate(-50%,-50%) scale(var(--mapLblK,1));color:#fff;font-size:10px;font-weight:600;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;pointer-events:none;z-index:2;opacity:1;transition:opacity .18s ease}.maplabel.main{color:#ffd94d;font-size:13px;font-weight:800;z-index:2}.mapwrap[data-zoomtier="1"] .maplabel.tier2,.mapwrap[data-zoomtier="1"] .maplabel.tier3,.mapwrap[data-zoomtier="2"] .maplabel.tier3{opacity:0;visibility:hidden}
 .mapfilter{background:#16181d;border:1px solid #2a2e36;border-radius:10px;padding:10px 12px;color:#e8eaed;margin-top:8px}
 .mapfilterbody{display:flex;flex-wrap:wrap;gap:4px 18px}
 .mapfilter label{min-width:130px}
@@ -1399,7 +1399,7 @@ function mapPlaceLabels(n,markPts,W,Hh,wrap){
   let txt=e.tier==1?mapLabelShort(e.l[0],n.name):e.l[0];
   let w=(txt.length*(e.tier==1?9.5:8.5)+8)*k,h=13*k;
   let step=Math.max(10,14*k),side=w/2+13;
-  let cands=[[0,-step],[0,step],[-side,0],[side,0],[0,-step*1.8],[0,step*1.8],[-side,-step],[side,-step],[-side,step],[side,step],[-side*1.7,0],[side*1.7,0],[-side,-step*1.8],[side,-step*1.8],[-side,step*1.8],[side,step*1.8],[0,-step*2.6],[0,step*2.6],[0,0]];
+  let cands=e.tier==1?[[0,0]]:[[0,0],[0,-step],[0,step],[-side*.6,0],[side*.6,0]];
   let best=null,bestScore=1e18;
   for(let [dx,dy] of cands){
    let box=[ax+dx-w/2,ay+dy-h/2,ax+dx+w/2,ay+dy+h/2];
@@ -1428,8 +1428,9 @@ function renderMap(){
  let markPts=items.filter(o=>!mapState.hidden[mapState.cat+'|'+o.it[1]]).map(o=>{let [fx,fy]=mapXY(n,o.it[2],o.it[3]);return [fx*W,fy*Hh]});
  let labelPos=mapState.showLabels?mapPlaceLabels(n,markPts,W,Hh,wrap):{};
  let labels=mapState.showLabels?n.labels.map((l,li)=>{let isVil=vil&&l[0]==vil[0];let [fx,fy]=mapXY(n,l[1],l[2]);let tier=l[3]||isVil?1:(mapLabelTier2(n).has(li)?2:3);let txt=l[3]?`<span class="lblshort">${mapLabelShort(l[0],n.name)}</span><span class="lblfull">${l[0]}</span>`:l[0];let off=labelPos[li]||[0,0];return `<div class="maplabel${l[3]||isVil?' main':''} tier${tier}" style="left:${(fx+off[0]/W)*100}%;top:${(fy+off[1]/Hh)*100}%">${txt}</div>`}).join(''):'';
+ let vilFrame='';if(vil){let [x1,y1]=mapXY(n,vil[1],vil[4]);let [x2,y2]=mapXY(n,vil[3],vil[2]);vilFrame=`<div class="mapvilframe" style="left:${x1*100}%;top:${y1*100}%;width:${(x2-x1)*100}%;height:${(y2-y1)*100}%"></div>`}
  wrap.innerHTML=`<div class="mapstage" id="mapStage" style="width:${W}px;height:${Hh}px">
- <img alt="" src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${labels}${marks}</div>
+ <img alt="" src="${n.img}" style="width:${W}px;height:${Hh}px" draggable="false">${vilFrame}${labels}${marks}</div>
  <div class="mapzoom"><button onclick="mapZoom(1.3)">+</button><button onclick="mapZoom(1/1.3)">−</button></div>`;
  let fe=document.getElementById('mapFilter');
  if(fe)fe.innerHTML=`<div class="mapfilter"><div class="mapfilterhead"><b>篩選</b></div><div class="mapfilterbody">${names.map(nm=>`<label><span>${mapIconImg(mapState.cat,nm)}${nm}</span><button class="eye ${mapState.hidden[mapState.cat+'|'+nm]?'off':''}" title="顯示／隱藏" onclick="mapToggleEye('${nm.replace(/'/g,"\\'")}')">&#128065;</button></label>`).join('')||'<span>此國無此類</span>'}</div></div>`;
